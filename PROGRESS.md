@@ -6,7 +6,7 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 2. Browser proof of concept. Chrome verified real bytes, BigInt, disassembly, memory and bounded stepping. Locked dependencies. See docs/dependencies.md for distribution requirements.
 - [x] 3. Toolchain adapters. Chrome checked relative data, _start, push/pop, source lines and BSS. Use text end as translation limit.
 - [x] 4. Worker and protocol. Verified Chrome worker step, 1000-instruction loop cap, reset and termination.
-- [ ] 5. Resizable workspace
+- [x] 5. Resizable workspace. Vue type check passed. Layout uses native grid and pointer capture with local preferences.
 - [ ] 6. Monaco
 - [ ] 7. Controls and registers
 - [ ] 8. Flags and disassembly
