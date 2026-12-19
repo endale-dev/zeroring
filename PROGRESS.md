@@ -13,7 +13,7 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 9. Memory and stack. Chrome verified mapped BSS, endian byte order, search and reset. Vue type check passed.
 - [x] 10. System calls and terminal. Chrome verified UTF-8 partial read, EOF, write, exit, RCX and R11.
 - [x] 11. Source debugging. Chrome tested variable widths, step over, interrupting a call, continue and diagnostic lines.
-- [ ] 12. Examples and reference
+- [x] 12. Examples and reference. All 26 examples verified against real NASM and Unicorn in Chrome. Corrected Fontsource export paths.
 - [ ] 13. Local projects
 - [ ] 14. Performance and safety
 - [ ] 15. Themes and responsive polish

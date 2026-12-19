@@ -1,4 +1,5 @@
 import type * as Monaco from "monaco-editor/esm/vs/editor/editor.api.js";
+import { guide } from "../../reference/guide";
 import { names } from "../../engine/types";
 export const instructions =
   "mov lea movzx movsx add sub mul imul div idiv inc dec cmp test jmp je jne jg jl ja jb push pop call ret xor and or not neg shl shr sar nop syscall jge jle jbe jae jz jnz movsxd cqo cdq xchg rep movsb loop".split(
@@ -6,6 +7,21 @@ export const instructions =
   );
 export function setup(m: typeof Monaco) {
   m.languages.register({ id: "nasm", extensions: [".asm"] });
+  m.languages.registerHoverProvider("nasm", {
+    provideHover(model, pos) {
+      const l = guide[model.getWordAtPosition(pos)?.word.toLowerCase() || ""];
+      if (l)
+        return {
+          contents: [
+            { value: "**" + l.name.toUpperCase() + "** " + l.forms },
+            { value: l.purpose },
+            { value: "Flags · " + l.flags },
+            { value: "\x60" + l.example + "\x60" },
+            { value: l.mistake },
+          ],
+        };
+    },
+  });
   const registers = [
     ...names.map((n) => n.toLowerCase()),
     ..."eax ebx ecx edx edi esi esp ebp ax bx cx dx ah bh ch dh al bl cl dl si di sp bp sil dil bpl spl".split(
