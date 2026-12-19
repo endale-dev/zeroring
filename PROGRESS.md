@@ -3,7 +3,7 @@
 Work in order through the numbered milestones below. The first unchecked item is current. Each entry records verification and outstanding constraints. See docs for dependency and design decisions.
 
 - [x] 1. Isolated empty GitHub repository on main, strict Nuxt SPA, Tailwind, Pinia, testing toolchain. Checked manifest and configuration syntax. Registry installation in progress, lockfile to follow.
-- [ ] 2. Browser proof of concept
+- [x] 2. Browser proof of concept. Chrome verified real bytes, BigInt, disassembly, memory and bounded stepping. Locked dependencies. See docs/dependencies.md for distribution requirements.
 - [ ] 3. Toolchain adapters
 - [ ] 4. Worker and protocol
 - [ ] 5. Resizable workspace
