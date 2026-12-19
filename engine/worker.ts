@@ -1,0 +1,217 @@
+import { assembler } from "./assembler";
+import { emulator, registers } from "./emulator";
+import { disassembler } from "./disassembler";
+import { load, type Unicorn, type Capstone } from "./native";
+import {
+  base,
+  stackTop,
+  regionFor,
+  type Program,
+  type Emulator,
+  type Instruction,
+  type Diagnostic,
+  type RegisterState,
+} from "./types";
+import type { Status, Response, WorkerMessage, Limits } from "./protocol";
+
+const send = (data: Response) => postMessage(data);
+let program: Program, cpu: Emulator, uc: Unicorn;
+let status: Status = "Idle",
+  count = 0,
+  exit: number | undefined;
+let index: Map<number, Instruction>,
+  previous: RegisterState | undefined,
+  last: Instruction | undefined;
+let diagnostics: Diagnostic[] = [],
+  history: number[] = [],
+  output: Uint8Array[] = [];
+let timer: ReturnType<typeof setTimeout>,
+  limits: Limits,
+  started = 0,
+  next = 0,
+  paint = 0;
+let breaks = new Set<number>(),
+  target: number | undefined,
+  single = false,
+  skip = false,
+  address = base;
+
+function publish(initial = false) {
+  const regs = registers(cpu);
+  const stackBase = Math.max(
+    stackTop - 65536,
+    Math.min(stackTop - 256, Number(regs.RSP) - 64),
+  );
+  const region = regionFor(program.regions, address);
+  const memory = region
+    ? cpu.memory(
+        address,
+        Math.min(1024, region.start + region.mapped - address),
+      )
+    : new Uint8Array();
+  send({
+    program: initial ? program : undefined,
+    snapshot: {
+      regs,
+      previous,
+      last,
+      status,
+      count,
+      exit,
+      diagnostics,
+      history,
+      output,
+      stack: cpu.memory(stackBase, 256),
+      stackBase,
+      memory,
+      address,
+    },
+  });
+  output = [];
+  paint = performance.now();
+}
+function reset() {
+  clearTimeout(timer);
+  cpu?.close();
+  cpu = emulator(uc, program);
+  index = new Map(program.instructions.map((i) => [i.address, i]));
+  diagnostics = program.warnings;
+  count = 0;
+  exit = previous = last = undefined;
+  history = [];
+  output = [];
+  breaks.clear();
+  address = base;
+  status = "Ready";
+  publish(true);
+}
+function current() {
+  return index.get(Number(cpu.read("RIP")));
+}
+function execute(i: Instruction) {
+  previous = registers(cpu);
+  cpu.step();
+  last = i;
+  count++;
+  history.push(i.address);
+  if (history.length > 100) history.shift();
+}
+function batch() {
+  const begin = performance.now();
+  try {
+    while (status === "Running") {
+      const now = performance.now();
+      const ip = Number(cpu.read("RIP"));
+      if (ip === base + program.regions[0]!.size) {
+        status = "Exited";
+        break;
+      }
+      if (!skip && breaks.has(ip)) {
+        status = "Breakpoint";
+        break;
+      }
+      if (target === ip) {
+        status = "Paused";
+        break;
+      }
+      if (count >= limits.maxSteps)
+        throw Error(
+          "Instruction limit reached. Check loop conditions or raise the limit.",
+        );
+      if (now - started >= limits.maxTime)
+        throw Error("Time limit reached. Check for an infinite loop.");
+      if (now < next || now - begin >= 9) break;
+      const i = current();
+      if (!i || i.mnemonic === "db")
+        throw Error("Invalid instruction or jump outside decoded text.");
+      skip = false;
+      execute(i);
+      if (single && status === "Running") {
+        status = "Paused";
+        break;
+      }
+      if (limits.speed) next += 1000 / limits.speed;
+    }
+  } catch (e) {
+    status = "Error";
+    diagnostics = [{ message: String(e), line: current()?.line }];
+  }
+  if (status !== "Running" || performance.now() - paint > 40) publish();
+  if (status === "Running")
+    timer = setTimeout(
+      batch,
+      Math.max(0, Math.min(50, next - performance.now())),
+    );
+}
+async function receive(m: WorkerMessage) {
+  switch (m.type) {
+    case "assemble": {
+      const [u, cs] = await Promise.all([
+        load<Unicorn>("unicorn"),
+        load<Capstone>("capstone"),
+      ]);
+      uc = u;
+      program = await assembler(disassembler(cs)).assemble(m.source);
+      reset();
+      break;
+    }
+    case "reset":
+      reset();
+      break;
+    case "pause":
+      if (status === "Running") {
+        clearTimeout(timer);
+        status = "Paused";
+        publish();
+      }
+      break;
+    case "breaks":
+      breaks = new Set(m.breaks);
+      break;
+    case "run":
+    case "step":
+    case "over": {
+      if (status === "Running") return;
+      const i = current();
+      limits = m.limits;
+      breaks = new Set(m.breaks);
+      target =
+        m.type === "over" && i?.mnemonic === "call"
+          ? i.address + i.bytes.length
+          : undefined;
+      single = m.type !== "run" && !target;
+      skip = status === "Breakpoint" || m.type !== "run";
+      started = next = performance.now();
+      status = "Running";
+      publish();
+      batch();
+      break;
+    }
+    case "register":
+      if (status !== "Running") {
+        cpu.write(m.name, m.value);
+        publish();
+      }
+      break;
+    case "memory": {
+      const r = regionFor(program.regions, m.address);
+      if (!r) {
+        send({ notice: "Unmapped address" });
+        break;
+      }
+      if (m.value !== undefined) {
+        if (status === "Running" || r.name === ".text")
+          throw Error("Pause and select writable memory.");
+        cpu.patch(m.address, new Uint8Array([m.value]));
+      } else address = m.address;
+      publish();
+      break;
+    }
+  }
+}
+onmessage = ({ data }: MessageEvent<WorkerMessage>) =>
+  receive(data).catch((e) =>
+    send({
+      errors: e.diagnostics?.length ? e.diagnostics : [{ message: String(e) }],
+    }),
+  );

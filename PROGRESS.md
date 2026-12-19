@@ -5,7 +5,7 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 1. Isolated empty GitHub repository on main, strict Nuxt SPA, Tailwind, Pinia, testing toolchain. Checked manifest and configuration syntax. Registry installation in progress, lockfile to follow.
 - [x] 2. Browser proof of concept. Chrome verified real bytes, BigInt, disassembly, memory and bounded stepping. Locked dependencies. See docs/dependencies.md for distribution requirements.
 - [x] 3. Toolchain adapters. Chrome checked relative data, _start, push/pop, source lines and BSS. Use text end as translation limit.
-- [ ] 4. Worker and protocol
+- [x] 4. Worker and protocol. Verified Chrome worker step, 1000-instruction loop cap, reset and termination.
 - [ ] 5. Resizable workspace
 - [ ] 6. Monaco
 - [ ] 7. Controls and registers
