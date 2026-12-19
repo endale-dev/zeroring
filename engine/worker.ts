@@ -14,6 +14,8 @@ import {
 } from "./types";
 import type { Status, Response, WorkerMessage, Limits } from "./protocol";
 
+import { LinuxIO } from "./syscalls";
+let io = new LinuxIO();
 const send = (data: Response) => postMessage(data);
 let program: Program, cpu: Emulator, uc: Unicorn;
 let status: Status = "Idle",
@@ -79,6 +81,7 @@ function reset() {
   count = 0;
   exit = previous = last = undefined;
   history = [];
+  io = new LinuxIO();
   output = [];
   breaks.clear();
   address = base;
@@ -90,7 +93,17 @@ function current() {
 }
 function execute(i: Instruction) {
   previous = registers(cpu);
-  cpu.step();
+  if (i.mnemonic === "syscall") {
+    const result = io.invoke(cpu, program, output, i.bytes.length);
+    if (result.waiting) {
+      status = "Waiting";
+      return;
+    }
+    if (result.exit !== undefined) {
+      status = "Exited";
+      exit = result.exit;
+    }
+  } else cpu.step();
   last = i;
   count++;
   history.push(i.address);
@@ -157,6 +170,15 @@ async function receive(m: WorkerMessage) {
     }
     case "reset":
       reset();
+      break;
+    case "input":
+      if (status === "Waiting") {
+        io.input(m.value, m.eof);
+        skip = true;
+        started = next = performance.now();
+        status = "Running";
+        batch();
+      }
       break;
     case "pause":
       if (status === "Running") {

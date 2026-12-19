@@ -20,7 +20,14 @@ async function copy() {
 <template>
   <div class="bar tabs">
     <button
-      v-for="name in ['Memory', 'Stack', 'Machine code', 'Problems', 'History']"
+      v-for="name in [
+        'Terminal',
+        'Memory',
+        'Stack',
+        'Machine code',
+        'Problems',
+        'History',
+      ]"
       :key="name"
       :class="{ selected: ui.lower === name }"
       @click="ui.lower = name"
@@ -38,7 +45,8 @@ async function copy() {
       <ChevronDown />
     </button>
   </div>
-  <Memory v-if="ui.lower === 'Memory'" />
+  <Console v-if="ui.lower === 'Terminal'" />
+  <Memory v-else-if="ui.lower === 'Memory'" />
   <Stack v-else-if="ui.lower === 'Stack'" />
   <div v-else-if="ui.lower === 'Machine code'" class="scroll p-3">
     <button @click="binary = !binary">

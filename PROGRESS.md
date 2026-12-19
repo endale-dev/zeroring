@@ -11,7 +11,7 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 7. Controls and registers. Vitest verified signed, unsigned, AH and overflow. Vue types passed.
 - [x] 8. Flags and disassembly. Chrome verified AH, zero extension, CF, ZF and conditional jumps.
 - [x] 9. Memory and stack. Chrome verified mapped BSS, endian byte order, search and reset. Vue type check passed.
-- [ ] 10. System calls and terminal
+- [x] 10. System calls and terminal. Chrome verified UTF-8 partial read, EOF, write, exit, RCX and R11.
 - [ ] 11. Source debugging
 - [ ] 12. Examples and reference
 - [ ] 13. Local projects
