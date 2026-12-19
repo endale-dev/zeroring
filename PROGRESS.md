@@ -14,7 +14,7 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 10. System calls and terminal. Chrome verified UTF-8 partial read, EOF, write, exit, RCX and R11.
 - [x] 11. Source debugging. Chrome tested variable widths, step over, interrupting a call, continue and diagnostic lines.
 - [x] 12. Examples and reference. All 26 examples verified against real NASM and Unicorn in Chrome. Corrected Fontsource export paths.
-- [ ] 13. Local projects
+- [x] 13. Local projects. Vitest checked restored files, breakpoint lines, duplicate names and deletion. Static app smoke test passed.
 - [ ] 14. Performance and safety
 - [ ] 15. Themes and responsive polish
 - [ ] 16. Verification and deployment

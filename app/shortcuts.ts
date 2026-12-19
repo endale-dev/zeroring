@@ -5,6 +5,7 @@ export function useShortcuts() {
   function key(event: KeyboardEvent) {
     const ctrl = event.ctrlKey || event.metaKey;
     const action: Record<string, () => void> = {
+      "ctrl+s": () => p.save(true),
       "ctrl+Enter": () => m.assemble("run"),
       F5: () => (event.shiftKey ? m.stop() : m.execute("run")),
       F9: () => p.toggle(p.line),
