@@ -1,0 +1,3 @@
+# Architecture and alternatives
+
+[robalb/x86-64-playground](https://github.com/robalb/x86-64-playground) is a close existing static debugger. Inspection of its build and web assets showed a musl NASM ELF running inside patched Blink, with a broader Linux process environment. Forking would require replacing the UI framework, process model and debugger integration to isolate four calls. [LiveCodes](https://www.npmjs.com/package/@live-codes/assembly-wasm) uses Keystone, which does not supply NASM's preprocessor or listings. [Tweetx86](https://github.com/AntoineViau/tweetx86) targets DOS and documents an Emscripten build. We will test the individual native tools behind replaceable adapters.

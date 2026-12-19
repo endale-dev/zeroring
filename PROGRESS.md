@@ -1,0 +1,20 @@
+# ZeroRing progress
+
+Work in order through the numbered milestones below. The first unchecked item is current. Each entry records verification and outstanding constraints. See docs for dependency and design decisions.
+
+- [x] 1. Isolated empty GitHub repository on main, strict Nuxt SPA, Tailwind, Pinia, testing toolchain. Checked manifest and configuration syntax. Registry installation in progress, lockfile to follow.
+- [ ] 2. Browser proof of concept
+- [ ] 3. Toolchain adapters
+- [ ] 4. Worker and protocol
+- [ ] 5. Resizable workspace
+- [ ] 6. Monaco
+- [ ] 7. Controls and registers
+- [ ] 8. Flags and disassembly
+- [ ] 9. Memory and stack
+- [ ] 10. System calls and terminal
+- [ ] 11. Source debugging
+- [ ] 12. Examples and reference
+- [ ] 13. Local projects
+- [ ] 14. Performance and safety
+- [ ] 15. Themes and responsive polish
+- [ ] 16. Verification and deployment
