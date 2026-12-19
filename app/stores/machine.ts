@@ -1,0 +1,142 @@
+import { defineStore } from "pinia";
+import type {
+  Command,
+  ExecutionSnapshot,
+  Response,
+  WorkerMessage,
+  Status,
+} from "../../engine/protocol";
+import type { Program, Diagnostic } from "../../engine/types";
+export const useMachine = defineStore("machine", () => {
+  const ui = useLayout(),
+    p = useProject();
+  const program = shallowRef<Program>(),
+    snap = shallowRef<ExecutionSnapshot>(),
+    prior = shallowRef<ExecutionSnapshot>();
+  const status = ref<Status>("Idle"),
+    text = ref(""),
+    points = ref<number[]>([]);
+  const running = computed(() => status.value === "Running");
+  const paused = computed(() =>
+    ["Paused", "Ready", "Breakpoint"].includes(status.value),
+  );
+  const busy = computed(
+    () =>
+      running.value ||
+      status.value === "Assembling" ||
+      status.value === "Waiting",
+  );
+  const current = computed(() =>
+    program.value?.instructions.find(
+      (i) => i.address === Number(snap.value?.regs.RIP),
+    ),
+  );
+  let worker: Worker | undefined,
+    timer: ReturnType<typeof setTimeout>,
+    decoder = new TextDecoder();
+  function send(message: WorkerMessage) {
+    worker?.postMessage(message);
+  }
+  function stop() {
+    clearTimeout(timer);
+    worker?.terminate();
+    worker = undefined;
+    status.value = "Stopped";
+    program.value = snap.value = prior.value = undefined;
+    p.current = undefined;
+  }
+  function fail(errors: Diagnostic[]) {
+    clearTimeout(timer);
+    status.value = "Error";
+    p.problems = errors;
+    ui.bottom("Problems");
+  }
+  function assemble(after?: Command) {
+    stop();
+    status.value = "Assembling";
+    p.problems = [];
+    text.value = "";
+    decoder = new TextDecoder();
+    worker = new Worker(new URL("../../engine/worker.ts", import.meta.url), {
+      type: "module",
+    });
+    timer = setTimeout(() => {
+      stop();
+      fail([
+        {
+          message: "Assembly timed out. Check macro expansion and image size.",
+        },
+      ]);
+    }, 15000);
+    worker.onerror = (e) =>
+      fail([{ message: e.message || "Worker failed to initialize." }]);
+    worker.onmessage = ({ data }: MessageEvent<Response>) => {
+      clearTimeout(timer);
+      if (data.errors) return fail(data.errors);
+      if (data.notice) ui.notify(data.notice);
+      if (data.program) {
+        program.value = data.program;
+        prior.value = undefined;
+        text.value = "";
+      }
+      const s = data.snapshot;
+      if (!s) return;
+      if (!data.program) prior.value = snap.value;
+      snap.value = s;
+      status.value = s.status;
+      p.current = current.value?.line;
+      p.problems = s.diagnostics;
+      for (const chunk of s.output)
+        text.value += decoder.decode(chunk, { stream: true });
+      if (s.status === "Waiting") ui.bottom("Terminal");
+      if (s.status === "Error") ui.bottom("Problems");
+      if (after && data.program) {
+        const mode = after;
+        after = undefined;
+        execute(mode);
+      }
+    };
+    send({ type: "assemble", source: p.file.source });
+  }
+  const breaks = computed(() => [
+    ...points.value,
+    ...(program.value?.instructions
+      .filter((i) => i.line && p.file.lines.includes(i.line))
+      .map((i) => i.address) || []),
+  ]);
+  watch(breaks, (b) => {
+    if (program.value) send({ type: "breaks", breaks: b });
+  });
+  function execute(type: Command) {
+    if (busy.value) return;
+    if (!paused.value) return assemble(type);
+    const { speed, maxSteps, maxTime } = ui.options;
+    send({ type, limits: { speed, maxSteps, maxTime }, breaks: breaks.value });
+  }
+  watch(
+    () => [p.file.id, p.file.source],
+    () => {
+      stop();
+      status.value = "Idle";
+      p.problems = [];
+      points.value = [];
+    },
+  );
+  return {
+    status,
+    program,
+    snap,
+    prior,
+    current,
+    text,
+    running,
+    busy,
+    paused,
+    stop,
+    assemble,
+    execute,
+    send,
+    points,
+    breaks,
+  };
+});

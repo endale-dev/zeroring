@@ -8,7 +8,7 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 4. Worker and protocol. Verified Chrome worker step, 1000-instruction loop cap, reset and termination.
 - [x] 5. Resizable workspace. Vue type check passed. Layout uses native grid and pointer capture with local preferences.
 - [x] 6. Monaco. Verified Monaco and xterm browser smoke test and Vue types. Hover content follows in milestone 12.
-- [ ] 7. Controls and registers
+- [x] 7. Controls and registers. Vitest verified signed, unsigned, AH and overflow. Vue types passed.
 - [ ] 8. Flags and disassembly
 - [ ] 9. Memory and stack
 - [ ] 10. System calls and terminal
