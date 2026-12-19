@@ -28,7 +28,7 @@ onBeforeUnmount(() => m.stop());
       <button class="selected"><FileCode2 />{{ project.file.name }}</button>
     </div>
     <SourceEditor />
-    <template #inspector><Registers /></template>
+    <template #inspector><Inspector /></template>
     <template #bottom>
       <div class="bar tabs">
         <button
