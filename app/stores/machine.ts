@@ -8,6 +8,7 @@ import type {
 } from "../../engine/protocol";
 import type { Program, Diagnostic } from "../../engine/types";
 export const useMachine = defineStore("machine", () => {
+  const found = shallowRef<{ address: number }>();
   const ui = useLayout(),
     p = useProject();
   const program = shallowRef<Program>(),
@@ -73,6 +74,7 @@ export const useMachine = defineStore("machine", () => {
     worker.onmessage = ({ data }: MessageEvent<Response>) => {
       clearTimeout(timer);
       if (data.errors) return fail(data.errors);
+      if (data.found) found.value = { address: data.found };
       if (data.notice) ui.notify(data.notice);
       if (data.program) {
         program.value = data.program;
@@ -123,6 +125,7 @@ export const useMachine = defineStore("machine", () => {
     },
   );
   return {
+    found,
     status,
     program,
     snap,

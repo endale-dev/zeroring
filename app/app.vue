@@ -1,13 +1,6 @@
 <script setup lang="ts">
 import "./assets/base.css";
-import {
-  FileCode2,
-  Cpu,
-  CircleCheck,
-  Terminal,
-  Settings,
-  ChevronDown,
-} from "lucide-vue-next";
+import { FileCode2, Cpu, CircleCheck, Settings } from "lucide-vue-next";
 import { hex } from "../engine/types";
 const project = useProject(),
   m = useMachine(),
@@ -29,40 +22,7 @@ onBeforeUnmount(() => m.stop());
     </div>
     <SourceEditor />
     <template #inspector><Inspector /></template>
-    <template #bottom>
-      <div class="bar tabs">
-        <button
-          v-for="name in ['Problems', 'History']"
-          :key="name"
-          :class="{ selected: ui.lower === name }"
-          @click="ui.lower = name"
-        >
-          {{ name }}
-        </button>
-        <button
-          class="ml-auto"
-          title="Collapse panel"
-          @click="o.bottom = false"
-        >
-          <ChevronDown />
-        </button>
-      </div>
-      <div class="scroll p-4 mono">
-        <template v-if="ui.lower === 'History'"
-          ><div v-for="(a, i) in m.snap?.history" :key="i">
-            {{ hex(a) }}
-          </div></template
-        >
-        <template v-else
-          ><div v-for="(d, i) in project.problems" :key="i" class="error">
-            {{ d.line }} {{ d.message }}
-          </div>
-          <span v-if="!project.problems.length" class="muted"
-            >No problems detected.</span
-          ></template
-        >
-      </div>
-    </template>
+    <template #bottom><Output /></template>
     <template #status>
       <span
         class="accent flex items-center gap-2"

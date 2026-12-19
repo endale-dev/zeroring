@@ -50,6 +50,7 @@ export type WorkerMessage =
   | { type: "memory"; address: number; value?: number }
   | { type: "search"; bytes: number[] };
 export interface Response {
+  found?: number;
   program?: Program;
   snapshot?: ExecutionSnapshot;
   errors?: Diagnostic[];

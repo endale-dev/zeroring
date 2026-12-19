@@ -10,7 +10,7 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 6. Monaco. Verified Monaco and xterm browser smoke test and Vue types. Hover content follows in milestone 12.
 - [x] 7. Controls and registers. Vitest verified signed, unsigned, AH and overflow. Vue types passed.
 - [x] 8. Flags and disassembly. Chrome verified AH, zero extension, CF, ZF and conditional jumps.
-- [ ] 9. Memory and stack
+- [x] 9. Memory and stack. Chrome verified mapped BSS, endian byte order, search and reset. Vue type check passed.
 - [ ] 10. System calls and terminal
 - [ ] 11. Source debugging
 - [ ] 12. Examples and reference

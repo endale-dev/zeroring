@@ -68,8 +68,7 @@ function edit(name: Register) {
       </div>
       <div v-if="open === n" class="aliases">
         <div v-for="[label, bits, offset] in aliases(n)" :key="label">
-          <span>{{ label }}</span
-          ><code>{{
+          <span>{{ label }}</span><code>{{
             format(m.snap.regs[n] >> BigInt(offset), o.format, bits)
           }}</code
           ><small>bits {{ offset + bits - 1 }}–{{ offset }}</small>

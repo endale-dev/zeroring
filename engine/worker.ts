@@ -193,6 +193,21 @@ async function receive(m: WorkerMessage) {
         publish();
       }
       break;
+    case "search": {
+      for (const r of program.regions) {
+        const bytes = cpu.memory(r.start, r.mapped);
+        const i = bytes.findIndex(
+          (b, index) =>
+            b === m.bytes[0] && m.bytes.every((v, j) => v === bytes[index + j]),
+        );
+        if (i >= 0) {
+          send({ found: r.start + i });
+          return;
+        }
+      }
+      send({ notice: "No matching bytes in mapped memory." });
+      break;
+    }
     case "memory": {
       const r = regionFor(program.regions, m.address);
       if (!r) {
