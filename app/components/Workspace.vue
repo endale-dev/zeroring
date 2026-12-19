@@ -89,7 +89,7 @@ function resize(axis: "width" | "height", e: PointerEvent) {
         class="workspace"
         :data-mobile="ui.mobile"
         :style="{
-          '--w': o.right ? o.width + '%' : '0px',
+          '--w': o.right ? 'max(310px,' + o.width + '%)' : '0px',
           '--h': o.bottom ? o.height + '%' : '0px',
         }"
       >

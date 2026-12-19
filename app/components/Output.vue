@@ -1,10 +1,28 @@
 <script setup lang="ts">
-import { ChevronDown, Copy, Download } from "lucide-vue-next";
+import {
+  ChevronDown,
+  Copy,
+  Download,
+  Terminal as Prompt,
+  MemoryStick,
+  Layers,
+  Binary,
+  CircleAlert,
+  History,
+} from "lucide-vue-next";
 import { hex, octet } from "../../engine/types";
 import { download } from "../files";
 const ui = useLayout(),
   m = useMachine(),
   p = useProject();
+const icons: Record<string, typeof Prompt> = {
+  Terminal: Prompt,
+  Memory: MemoryStick,
+  Stack: Layers,
+  "Machine code": Binary,
+  Problems: CircleAlert,
+  History,
+};
 const binary = ref(false);
 const bytes = computed(() =>
   Array.from(
@@ -32,7 +50,7 @@ async function copy() {
       :class="{ selected: ui.lower === name }"
       @click="ui.lower = name"
     >
-      {{ name
+      <component :is="icons[name]" />{{ name
       }}<small v-if="name === 'Problems' && p.problems.length" class="error">{{
         p.problems.length
       }}</small>

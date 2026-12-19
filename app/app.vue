@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import "./assets/base.css";
+import "./assets/responsive.css";
 import {
   FileCode2,
   Files as FilesIcon,
@@ -30,14 +31,32 @@ onBeforeUnmount(() => m.stop());
       ><Controls
     /></template>
     <template #rail
-      ><button title="Files" @click="ui.toggle('Files')"><FilesIcon /></button
-      ><button title="Examples" @click="ui.toggle('Examples')">
+      ><button
+        title="Files"
+        :class="{ active: ui.side === 'Files' }"
+        @click="ui.toggle('Files')"
+      >
+        <FilesIcon /></button
+      ><button
+        title="Examples"
+        :class="{ active: ui.side === 'Examples' }"
+        @click="ui.toggle('Examples')"
+      >
         <LibraryBig />
       </button>
-      <button title="Instruction reference" @click="ui.toggle('Reference')">
+      <button
+        title="Instruction reference"
+        :class="{ active: ui.side === 'Reference' }"
+        @click="ui.toggle('Reference')"
+      >
         <BookOpen />
       </button>
-      <button title="Settings" class="mt-auto" @click="ui.toggle('Settings')">
+      <button
+        title="Settings"
+        :class="{ active: ui.side === 'Settings' }"
+        class="mt-auto"
+        @click="ui.toggle('Settings')"
+      >
         <Settings /></button
     ></template>
     <template #drawer
@@ -48,6 +67,7 @@ onBeforeUnmount(() => m.stop());
       <button
         v-for="f in project.tabs"
         :key="f.id"
+        :aria-label="f.name"
         :class="{ selected: f.id === project.active }"
         @click="project.select(f.id)"
       >

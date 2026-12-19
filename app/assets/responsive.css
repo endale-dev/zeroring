@@ -1,0 +1,209 @@
+.editor > .tabs button.selected:not(.monaco-editor *) {
+  background: var(--editor);
+  border-inline: 1px solid var(--edge);
+  border-bottom: 0;
+  box-shadow: inset 0 2px var(--mint);
+  color: var(--text);
+}
+.editor > .tabs button.selected svg {
+  color: var(--mint);
+}
+.editor > .tabs {
+  padding-left: 0;
+}
+.editor > .tabs button {
+  gap: 9px;
+}
+.bottom > .tabs button {
+  gap: 6px;
+}
+.bottom > .tabs svg {
+  width: 14px;
+}
+main .rail button.active {
+  background: var(--tint);
+  color: var(--mint);
+}
+main .reg button:first-child:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.reg button:first-child:disabled svg {
+  visibility: hidden;
+}
+header > button {
+  flex: none;
+}
+main .reg {
+  min-height: clamp(24px, calc((100dvh - 314px) / 18), 38px);
+}
+main .reg button:not(.monaco-editor *) {
+  min-height: 22px;
+}
+main .reg button:last-child {
+  min-width: 0;
+}
+main .console button {
+  flex: none;
+}
+main .flags {
+  padding: 12px 17px 14px;
+}
+main .brand svg {
+  flex: none;
+}
+main .console > div:first-child {
+  white-space: nowrap;
+  overflow: auto;
+  scrollbar-width: none;
+  flex: none;
+}
+main .console > div:first-child > svg {
+  flex: none;
+}
+@media (min-width: 1600px) {
+  main .reg {
+    font-size: 14px;
+  }
+  main .tabs button:not(.monaco-editor *) {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1200px) {
+  main header {
+    gap: 3px;
+    padding: 0 7px;
+  }
+  main .tools i {
+    margin: 0 3px;
+  }
+  main .brand {
+    margin-right: 4px;
+  }
+  main .inspector > .tabs button:not(.monaco-editor *) {
+    padding-inline: 8px;
+  }
+  main .reg {
+    grid-template-columns: 90px minmax(0, 1fr) 26px;
+  }
+}
+@media (max-width: 1050px) {
+  main header {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto auto 1fr;
+    grid-template-rows: 45px 42px;
+  }
+  main .tools {
+    grid-row: 2;
+    grid-column: 1/-1;
+    overflow: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+    margin: 0 auto;
+  }
+  main .tools > * {
+    flex: none;
+  }
+  main .workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(min(var(--w), 330px), var(--w));
+  }
+  main .regs {
+    font-size: 12px;
+  }
+  main .inspector > .tabs svg,
+  main .bottom > .tabs svg {
+    display: none;
+  }
+  main .tabs button:not(.monaco-editor *) {
+    padding-inline: 8px;
+  }
+  main .console .text-xs {
+    display: none;
+  }
+  main .console button:first-of-type {
+    margin-left: auto;
+  }
+}
+@media (max-width: 760px) {
+  main header {
+    grid-template-columns: auto 1fr auto auto;
+    gap: 0;
+  }
+  main header > button {
+    display: none !important;
+  }
+  main header > div:last-child {
+    grid-column: 4;
+  }
+  main header > div:last-child button:nth-child(-n + 2),
+  main .arch,
+  main .tools i,
+  main .inspector > .tabs button:last-child,
+  main .bottom > .tabs button:last-child {
+    display: none;
+  }
+  main .tools label svg {
+    display: none;
+  }
+  main .tools {
+    gap: 0;
+  }
+  main .tools button:not(.monaco-editor *) {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  main .mobile {
+    background: var(--panel);
+    padding: 3px;
+    border-bottom: 1px solid var(--edge);
+  }
+  main .mobile button {
+    font-size: 12px;
+    flex: 1;
+  }
+  main .rail {
+    width: 40px;
+  }
+  main .drawer {
+    left: 40px;
+  }
+  main .bottom > .tabs svg,
+  main .inspector > .tabs svg {
+    display: none;
+  }
+  main footer {
+    gap: 12px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  main .reg {
+    min-height: clamp(23px, calc((100dvh - 394px) / 18), 36px);
+    grid-template-columns: 78px minmax(0, 1fr) 24px;
+  }
+  main .regs {
+    padding: 4px;
+  }
+  main .console {
+    padding: 7px;
+  }
+  main .console form label {
+    font-size: 0;
+  }
+  main .console form label:after {
+    content: "stdin";
+    font-size: 12px;
+  }
+  main .console > div:first-child {
+    font-size: 10px;
+  }
+  main .console button {
+    margin-left: 0;
+  }
+  main .console > div:first-child > span:first-of-type {
+    display: none;
+  }
+  main .flags {
+    padding: 10px;
+  }
+}

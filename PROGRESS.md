@@ -16,5 +16,5 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 12. Examples and reference. All 26 examples verified against real NASM and Unicorn in Chrome. Corrected Fontsource export paths.
 - [x] 13. Local projects. Vitest checked restored files, breakpoint lines, duplicate names and deletion. Static app smoke test passed.
 - [x] 14. Performance and safety. Verified memory faults, division, invalid opcode, unsupported calls, stack overflow, REP, EFAULT and lint.
-- [ ] 15. Themes and responsive polish
+- [x] 15. Themes and responsive polish. Static production app passed Chrome tests across 1366×768, 1920×1080 and 390×844. Fixed cross-region scrolling and verified input, stop, session restore and breakpoints.
 - [ ] 16. Verification and deployment

@@ -4,10 +4,12 @@ import { hex, octet, type Instruction } from "../../engine/types";
 const ui = useLayout(),
   m = useMachine(),
   p = useProject();
+import { guide } from "../../reference/guide";
+const lesson = computed(() => guide[selected.value?.mnemonic || ""]);
 const choice = shallowRef<Instruction>();
 const selected = computed(() => choice.value ?? m.current);
 watch(
-  () => m.snap?.regs.RIP,
+  () => [m.snap?.regs.RIP, m.program],
   async () => {
     choice.value = undefined;
     await nextTick();
@@ -85,6 +87,11 @@ function toggle(i: Instruction) {
       </div>
     </div>
     <div v-if="ui.upper === 'Details'" class="scroll p-4">
+      <div v-if="lesson" class="mb-5 leading-6">
+        <p>{{ lesson.purpose }}</p>
+        <p class="muted">Flags · {{ lesson.flags }}</p>
+        <p class="mono accent">{{ lesson.example }}</p>
+      </div>
       <p v-if="m.snap?.last" class="caption">Last executed</p>
       <div class="mono my-3">
         {{ m.snap?.last?.mnemonic }} {{ m.snap?.last?.operands }}

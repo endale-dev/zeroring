@@ -31,6 +31,17 @@ onMounted(() => {
     scrollbar: { verticalScrollbarSize: 9 },
     stickyScroll: { enabled: false },
   });
+  watch(
+    () => project.files.map((f) => f.id),
+    (ids) => {
+      for (const [id, model] of models)
+        if (!ids.includes(id)) {
+          model.dispose();
+          models.delete(id);
+        }
+    },
+    { flush: "post" },
+  );
   const decorations = editor.createDecorationsCollection();
   watch(
     () => project.file.id,
@@ -64,7 +75,7 @@ onMounted(() => {
   watchEffect(() => {
     editor.updateOptions({
       fontSize: o.font,
-      lineHeight: Math.round(o.font * 1.52),
+      lineHeight: Math.round(o.font * 1.4),
       minimap: { enabled: o.minimap },
     });
     m.editor.setTheme(o.light ? "zrLight" : "zrDark");
@@ -83,7 +94,7 @@ onMounted(() => {
               range: range(line),
               options: {
                 isWholeLine: true,
-                className: "current-line",
+                className: "zr-ip",
                 linesDecorationsClassName: "current-arrow",
               },
             },
@@ -136,7 +147,7 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   margin: auto;
 }
-.current-line {
+.zr-ip {
   background: color-mix(in srgb, var(--mint) 10%, transparent);
   border-left: 2px solid var(--mint);
 }

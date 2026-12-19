@@ -28,19 +28,26 @@ const rows = computed(() => {
     };
   });
 });
+let pending: { window: number; top: number } | undefined;
+watch(
+  () => m.snap,
+  (s) => {
+    if (!s || !pending || s.address !== pending.window || !box.value) return;
+    box.value.scrollTop = pending.top;
+    pending = undefined;
+  },
+  { flush: "post" },
+);
 function move(address: number) {
   const r = regionFor(m.program!.regions, address);
   if (!r) return ui.notify("Unmapped address");
   const aligned = address - (address % 16);
   selected.value = end.value = address;
-  m.send({ type: "memory", address: Math.max(r.start, aligned - 256) });
-  nextTick(() => {
-    if (box.value)
-      box.value.scrollTop =
-        aligned === r.start
-          ? 0
-          : Math.max(0, ((aligned - r.start) / 16) * 25 - 25);
-  });
+  pending = {
+    window: Math.max(r.start, aligned - 256),
+    top: Math.max(0, ((aligned - r.start) / 16) * 25 - 25),
+  };
+  m.send({ type: "memory", address: pending.window });
 }
 function jump() {
   const q = query.value.trim();
@@ -60,7 +67,7 @@ watch(
   },
 );
 function scroll() {
-  if (!box.value || !region.value || !m.snap) return;
+  if (pending || !box.value || !region.value || !m.snap) return;
   const r = region.value;
   const first = r.start + 16 * Math.floor(box.value.scrollTop / 25);
   if (
@@ -106,6 +113,7 @@ const offset = computed(() =>
 );
 onMounted(() => {
   if (m.found) move(m.found.address);
+  else if (box.value) box.value.scrollTop = offset.value;
 });
 </script>
 <template>
