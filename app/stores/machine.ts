@@ -27,10 +27,34 @@ export const useMachine = defineStore("machine", () => {
       status.value === "Assembling" ||
       status.value === "Waiting",
   );
+  const instructions = computed(
+    () => new Map(program.value?.instructions.map((i) => [i.address, i])),
+  );
   const current = computed(() =>
-    program.value?.instructions.find(
-      (i) => i.address === Number(snap.value?.regs.RIP),
-    ),
+    status.value === "Exited"
+      ? undefined
+      : instructions.value.get(Number(snap.value?.regs.RIP)),
+  );
+  const recent = computed(() => new Set(snap.value?.history.slice(-4, -1)));
+  const action = computed(() =>
+    running.value
+      ? "Pause"
+      : status.value === "Paused" || status.value === "Breakpoint"
+        ? "Continue"
+        : status.value === "Exited"
+          ? "Run again"
+          : "Run",
+  );
+  function toggleRun() {
+    if (running.value) send({ type: "pause" });
+    else execute("run");
+  }
+  watch(
+    () => ui.options.speed,
+    (speed) => {
+      if (running.value || status.value === "Waiting")
+        send({ type: "speed", speed });
+    },
   );
   let worker: Worker | undefined,
     timer: ReturnType<typeof setTimeout>,
@@ -138,6 +162,10 @@ export const useMachine = defineStore("machine", () => {
     },
   );
   return {
+    instructions,
+    recent,
+    action,
+    toggleRun,
     found,
     status,
     program,

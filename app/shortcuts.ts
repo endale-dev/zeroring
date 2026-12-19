@@ -7,7 +7,7 @@ export function useShortcuts() {
     const action: Record<string, () => void> = {
       "ctrl+s": () => p.save(true),
       "ctrl+Enter": () => m.assemble("run"),
-      F5: () => (event.shiftKey ? m.stop() : m.execute("run")),
+      F5: () => (event.shiftKey ? m.stop() : m.toggleRun()),
       F9: () => p.toggle(p.line),
       F10: () => m.execute("over"),
       F11: () => m.execute("step"),
@@ -17,7 +17,7 @@ export function useShortcuts() {
     if (run) {
       event.preventDefault();
       event.stopPropagation();
-      run();
+      if (event.key !== "F5" || !event.repeat) run();
     }
   }
   onMounted(() => window.addEventListener("keydown", key, true));

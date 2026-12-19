@@ -44,6 +44,7 @@ export type WorkerMessage =
   | { type: "assemble"; source: string }
   | { type: Command; limits: Limits; breaks: number[] }
   | { type: "reset" | "pause" }
+  | { type: "speed"; speed: number }
   | { type: "breaks"; breaks: number[] }
   | { type: "input"; value: string; eof: boolean }
   | { type: "register"; name: Register; value: bigint }

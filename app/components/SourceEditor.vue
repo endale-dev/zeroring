@@ -7,7 +7,8 @@ import "monaco-editor/esm/vs/editor/contrib/suggest/browser/suggestController.js
 import "monaco-editor/esm/vs/editor/contrib/bracketMatching/browser/bracketMatching.js";
 import "monaco-editor/esm/vs/editor/contrib/folding/browser/folding.js";
 import { setup } from "../editor/language";
-const project = useProject(),
+const machine = useMachine(),
+  project = useProject(),
   ui = useLayout(),
   o = ui.options;
 const host = ref<HTMLDivElement>();
@@ -59,7 +60,8 @@ onMounted(() => {
   }
   window.addEventListener("keydown", find, true);
   onBeforeUnmount(() => window.removeEventListener("keydown", find, true));
-  const decorations = editor.createDecorationsCollection();
+  const breakpoints = editor.createDecorationsCollection();
+  const steps = editor.createDecorationsCollection();
   watch(
     () => project.file.id,
     () => {
@@ -72,7 +74,7 @@ onMounted(() => {
   editor.onDidChangeModelContent(() => {
     project.file.source = editor.getValue();
     // Monaco tracks line decorations across edits. Keep the source breakpoint list aligned.
-    const tracked = decorations
+    const tracked = breakpoints
       .getRanges()
       .filter((_, idx) => idx < project.file.lines.length)
       .map((r) => r.startLineNumber);
@@ -98,29 +100,41 @@ onMounted(() => {
     m.editor.setTheme(o.light ? "zrLight" : "zrDark");
   });
   watchEffect(() => {
-    const line = project.current,
-      range = (n: number) => new m.Range(n, 1, n, 1);
-    decorations.set([
-      ...project.file.lines.map((n) => ({
-        range: range(n),
+    breakpoints.set(
+      project.file.lines.map((n) => ({
+        range: new m.Range(n, 1, n, 1),
         options: { glyphMarginClassName: "breakpoint" },
       })),
-      ...(line
-        ? [
-            {
-              range: range(line),
-              options: {
-                isWholeLine: true,
-                className: "zr-ip",
-                linesDecorationsClassName: "current-arrow",
-              },
-            },
-          ]
-        : []),
-    ]);
-    if (line) editor.revealLineInCenterIfOutsideViewport(line);
+    );
+  });
+  watchEffect(() => {
+    // Loops and macros can place multiple executed addresses on a single line.
+    // Give the next instruction priority so its arrow is always visible.
+    const lines = new Map<number, string>();
+    for (const address of machine.recent) {
+      const line = machine.instructions.get(address)?.line;
+      if (line) lines.set(line, "recent");
+    }
+    const last = machine.snap?.last?.line,
+      next = project.current;
+    if (last) lines.set(last, "last");
+    if (next) lines.set(next, "next");
+    steps.set(
+      Array.from(lines, ([line, kind]) => ({
+        range: new m.Range(line, 1, line, 1),
+        options: {
+          isWholeLine: true,
+          className: "zr-" + kind,
+          linesDecorationsClassName: "zr-mark-" + kind,
+        },
+      })),
+    );
+    if (next) editor.revealLineInCenterIfOutsideViewport(next);
+  });
+  watchEffect(() => {
+    const model = models.get(project.file.id)!;
     m.editor.setModelMarkers(
-      editor.getModel()!,
+      model,
       "nasm",
       project.problems
         .filter((p) => p.line)
@@ -164,12 +178,33 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   margin: auto;
 }
-.zr-ip {
-  background: color-mix(in srgb, var(--mint) 10%, transparent);
-  border-left: 2px solid var(--mint);
+.zr-next,
+.disasm .here {
+  background: color-mix(in srgb, var(--mint) 14%, transparent);
+  box-shadow: inset 3px 0 var(--mint);
 }
-.current-arrow:after {
-  content: "▸";
+.zr-last,
+.disasm .just-ran {
+  background: color-mix(in srgb, var(--amber) 12%, transparent);
+  box-shadow: inset 3px 0 var(--amber);
+}
+.zr-recent,
+.disasm .recent {
+  background: color-mix(in srgb, var(--blue) 6%, transparent);
+  box-shadow: inset 2px 0 color-mix(in srgb, var(--blue) 60%, transparent);
+}
+.zr-mark-next:after {
+  content: "▶";
   color: var(--mint);
+  font-size: 11px;
+}
+.zr-mark-last:after {
+  content: "✓";
+  color: var(--amber);
+  font-size: 12px;
+}
+.zr-mark-recent:after {
+  content: "·";
+  color: var(--blue);
 }
 </style>

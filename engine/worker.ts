@@ -31,7 +31,8 @@ let timer: ReturnType<typeof setTimeout>,
   limits: Limits,
   started = 0,
   next = 0,
-  paint = 0;
+  paint = 0,
+  publishedCount = 0;
 let breaks = new Set<number>(),
   target: number | undefined,
   returnStack: bigint | undefined,
@@ -72,6 +73,7 @@ function publish(initial = false) {
   });
   output = [];
   paint = performance.now();
+  publishedCount = count;
 }
 function reset() {
   clearTimeout(timer);
@@ -174,7 +176,10 @@ function batch() {
       skip = false;
       execute(i);
       if (single && status === "Running") {
-        status = "Paused";
+        status =
+          cpu.read("RIP") === BigInt(base + program.regions[0]!.size)
+            ? "Exited"
+            : "Paused";
         break;
       }
       if (limits.speed) next += 1000 / limits.speed;
@@ -183,7 +188,14 @@ function batch() {
     status = "Error";
     diagnostics = [{ message: explain(e), line: current()?.line }];
   }
-  if (status !== "Running" || performance.now() - paint > 40) publish();
+  // Keep each slow step visible without repainting unchanged state between ticks.
+  if (
+    status !== "Running" ||
+    (count !== publishedCount &&
+      ((limits.speed > 0 && limits.speed <= 10) ||
+        performance.now() - paint >= 40))
+  )
+    publish();
   if (status === "Running")
     timer = setTimeout(
       batch,
@@ -212,6 +224,16 @@ async function receive(m: WorkerMessage) {
         started = next = performance.now();
         status = "Running";
         batch();
+      }
+      break;
+    case "speed":
+      if (status === "Running" || status === "Waiting") {
+        limits.speed = m.speed;
+        if (status === "Running") {
+          clearTimeout(timer);
+          next = performance.now() + (m.speed ? 1000 / m.speed : 0);
+          batch();
+        }
       }
       break;
     case "pause":

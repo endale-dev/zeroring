@@ -19,6 +19,8 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 15. Themes and responsive polish. Static production app passed Chrome tests across 1366×768, 1920×1080 and 390×844. Fixed cross-region scrolling and verified input, stop, session restore and breakpoints.
 - [x] 16. Verification and deployment. Passed strict Nuxt and worker type checks, lint, 2 Vitest tests, 45 Playwright engine tests and 3 Playwright UI tests. Verified static artifacts. Public deployment pending owner licensing decision.
 
+- [x] 17. Pause, continue and color the executed path. F5 toggles execution. Default speed is 1/s unless saved. Verified live speed changes, paused CPU state, single steps, source and disassembly highlights and reset. Passed type checks, lint, static build, 2 unit tests, 4 UI tests and 6 targeted worker tests.
+
 ## Remaining release work and known limits
 
 - The application runs in the browser and can be previewed locally. No hosted service was provisioned. Public release still needs the owner's license decision and a complete source distribution. Review [dependencies](docs/dependencies.md).

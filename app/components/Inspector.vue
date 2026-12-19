@@ -58,7 +58,15 @@ function toggle(i: Instruction) {
       <div
         v-for="i in m.program?.instructions"
         :key="i.address"
-        :class="{ here: m.current === i, picked: selected === i }"
+        :class="{
+          here: m.current === i,
+          picked: choice === i,
+          'just-ran': m.current !== i && m.snap?.last?.address === i.address,
+          recent:
+            m.current !== i &&
+            m.snap?.last?.address !== i.address &&
+            m.recent.has(i.address),
+        }"
         @click="choose(i)"
       >
         <button
@@ -126,9 +134,6 @@ function toggle(i: Instruction) {
 .disasm button:not(.monaco-editor *) {
   color: var(--red);
   min-height: 20px;
-}
-.disasm .here {
-  background: var(--tint);
 }
 .disasm .picked {
   outline: 1px solid var(--mint);

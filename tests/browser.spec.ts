@@ -23,7 +23,8 @@ test("assemble, step, run and inspect the static app", async ({ page }) => {
   await expect(page.locator(".reg").first()).toContainText(
     "0x0000000000000001",
   );
-  await page.getByTitle("Run (F5)").click();
+  await page.getByLabel("Execution speed").selectOption("0");
+  await page.getByTitle("Continue (F5)").click();
   await expect(page.locator(".console")).toContainText(
     "Process exited with code 0",
   );
@@ -46,6 +47,7 @@ test("files, breakpoint, themes and phone views", async ({ page }) => {
   await expect(page.locator("footer")).toContainText("Ready", {
     timeout: 20000,
   });
+  await page.getByLabel("Execution speed").selectOption("0");
   await page.getByTitle("Examples", { exact: true }).click();
   await page.getByRole("button", { name: /Reading terminal input/ }).click();
   await page.keyboard.press("Control+Enter");
@@ -102,4 +104,53 @@ test("editor changes, step over and memory inspector", async ({ page }) => {
     .locator('input[placeholder="Address, RSP, symbol"]')
     .press("Enter");
   await expect(page.locator(".memrow").last()).toContainText("0x007FFFF0");
+});
+test("pause, study a step, then continue from the same CPU state", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  const footer = page.locator("footer");
+  const speed = page.getByLabel("Execution speed");
+  await expect(footer).toContainText("Ready", { timeout: 20000 });
+  await expect(speed).toHaveValue("1");
+  await page.getByTitle("Run (F5)").click();
+  await expect(footer).toContainText("Line 13");
+  await page.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(footer).toContainText("Paused");
+  await expect(page.locator(".step-key")).toContainText("Last 12");
+  await expect(page.locator(".step-key")).toContainText("Next 13");
+  await expect(page.locator(".zr-next")).toHaveCount(1);
+  await expect(page.locator(".zr-last")).toHaveCount(1);
+  const frozen = await footer.textContent();
+  // Wait through a scheduled tick to catch a timer accidentally left running.
+  await page.waitForTimeout(1100);
+  expect(await footer.textContent()).toBe(frozen);
+  await page.keyboard.press("F11");
+  await expect(page.locator(".step-key")).toContainText("Last 13");
+  await expect(page.locator(".step-key")).toContainText("Next 14");
+  await expect(page.locator(".zr-recent")).toHaveCount(1);
+  await expect(page.locator(".reg").first()).toContainText(
+    "0x0000000000000001",
+  );
+  await page.screenshot({ path: ".research/paused.png" });
+  await page.getByRole("button", { name: "Disassembly", exact: true }).click();
+  await expect(page.locator(".disasm .here")).toContainText("lea");
+  // NASM shortens mov rdi, 1 to the zero-extending 32-bit form.
+  await expect(page.locator(".disasm .just-ran")).toContainText("mov edi, 1");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(footer).toContainText("Line 15");
+  await page.keyboard.press("F5");
+  await expect(footer).toContainText("Paused");
+  await expect(footer).toContainText("3 instructions");
+  await page.keyboard.press("F5");
+  await expect(footer).toContainText("Running");
+  await speed.selectOption("0");
+  await expect(footer).toContainText("Exited");
+  await expect(footer).toContainText("8 instructions");
+  await expect(page.locator(".xterm-rows")).toContainText("Hello, ZeroRing!");
+  await expect(page.locator(".zr-next")).toHaveCount(0);
+  await page.getByTitle("Reset", { exact: true }).click();
+  await expect(footer).toContainText("Ready");
+  await expect(page.locator(".zr-last,.zr-recent")).toHaveCount(0);
 });

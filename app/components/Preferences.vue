@@ -34,7 +34,7 @@ const o = useLayout().options;
     <div
       v-for="[key, label] in [
         ['Ctrl Enter', 'Assemble and run'],
-        ['F5', 'Run'],
+        ['F5', 'Run / Pause / Continue'],
         ['Shift F5', 'Stop'],
         ['F9', 'Breakpoint'],
         ['F10', 'Step over'],
@@ -45,8 +45,7 @@ const o = useLayout().options;
       :key="key"
       class="flex justify-between mb-2 muted"
     >
-      <span>{{ label }}</span
-      ><kbd class="mono">{{ key }}</kbd>
+      <span>{{ label }}</span><kbd class="mono">{{ key }}</kbd>
     </div>
     <a
       href="/runtime/THIRD-PARTY.txt"

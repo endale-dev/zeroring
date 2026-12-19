@@ -7,7 +7,7 @@ export const useLayout = defineStore("layout", () => {
     font: 15,
     minimap: false,
     scrollback: 1000,
-    speed: 0,
+    speed: 1,
     maxSteps: 100000,
     maxTime: 30000,
     right: true,

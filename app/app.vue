@@ -8,6 +8,9 @@ import {
   X,
   Cpu,
   CircleCheck,
+  CirclePause,
+  CirclePlay,
+  CircleAlert,
   Settings,
   BookOpen,
   LibraryBig,
@@ -80,6 +83,34 @@ onBeforeUnmount(() => m.stop());
         />
       </button>
       <button title="New file" @click="project.create()"><Plus /></button>
+      <div v-if="m.snap" class="step-key flex items-center ml-auto">
+        <span
+          v-if="m.recent.size"
+          class="earlier"
+          title="Earlier instructions on the executed path"
+          >· Recent</span
+        >
+        <span
+          v-if="m.snap.last"
+          class="changed"
+          :title="m.snap.last.mnemonic + ' ' + m.snap.last.operands"
+          >✓ Last {{ m.snap.last.line ?? hex(m.snap.last.address) }}</span
+        >
+        <span
+          v-if="m.current"
+          class="accent"
+          :title="m.current.mnemonic + ' ' + m.current.operands"
+          >▶
+          {{
+            m.status === "Waiting"
+              ? "Waiting"
+              : m.status === "Error"
+                ? "Fault"
+                : "Next"
+          }}
+          {{ m.current.line ?? hex(m.current.address) }}</span
+        >
+      </div>
     </div>
     <SourceEditor />
     <template #inspector><Inspector /></template>
@@ -87,8 +118,15 @@ onBeforeUnmount(() => m.stop());
     <template #status>
       <span
         class="accent flex items-center gap-2"
-        :class="{ error: m.status === 'Error' }"
-        ><CircleCheck />{{ m.status }}</span
+        :class="{
+          error: m.status === 'Error',
+          changed: m.status === 'Paused' || m.status === 'Breakpoint',
+        }"
+        ><CirclePause
+          v-if="m.status === 'Paused' || m.status === 'Breakpoint'"
+        /><CirclePlay v-else-if="m.running" /><CircleAlert
+          v-else-if="m.status === 'Error'"
+        /><CircleCheck v-else />{{ m.status }}</span
       >
       <span class="flex items-center gap-2"><Cpu />x86-64</span>
       <span class="mono">RIP {{ m.snap ? hex(m.snap.regs.RIP, 8) : "—" }}</span>
@@ -106,3 +144,24 @@ onBeforeUnmount(() => m.stop());
     </template>
   </Workspace>
 </template>
+<style>
+.step-key {
+  font: 12px var(--code);
+  gap: 16px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.step-key .earlier {
+  color: var(--blue);
+}
+@media (max-width: 900px) {
+  .step-key {
+    gap: 8px;
+    font-size: 11px;
+    padding: 0 4px;
+  }
+  .step-key .earlier {
+    display: none;
+  }
+}
+</style>

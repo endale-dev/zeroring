@@ -34,18 +34,15 @@ const machine = useMachine(),
     </button>
     <button
       class="run"
-      :disabled="machine.busy"
-      title="Run (F5)"
-      @click="machine.execute('run')"
+      :class="{ pausing: machine.running }"
+      :disabled="machine.busy && !machine.running"
+      :title="machine.action + ' (F5)'"
+      @click="machine.toggleRun()"
     >
-      <Play fill="currentColor" />Run
-    </button>
-    <button
-      :disabled="!machine.running"
-      title="Pause"
-      @click="machine.send({ type: 'pause' })"
-    >
-      <Pause />
+      <Pause v-if="machine.running" fill="currentColor" /><Play
+        v-else
+        fill="currentColor"
+      />{{ machine.action }}
     </button>
     <button
       :disabled="!machine.busy && !machine.snap"
@@ -60,7 +57,7 @@ const machine = useMachine(),
       title="Step Into (F11)"
       @click="machine.execute('step')"
     >
-      <ArrowDownToLine />
+      <ArrowDownToLine /><span class="step-label">Step</span>
     </button>
     <button
       :disabled="machine.busy"
@@ -75,7 +72,7 @@ const machine = useMachine(),
       ><Gauge :size="16" /><select
         v-model.number="ui.options.speed"
         aria-label="Execution speed"
-        :disabled="machine.busy"
+        title="Instructions per second"
       >
         <option
           v-for="speed in [1, 5, 10, 50, 100, 0]"
@@ -110,6 +107,7 @@ const machine = useMachine(),
   margin-right: 5px;
 }
 .tools button.run {
+  min-width: 106px;
   background: #94cfb3;
   color: #10251e;
   margin-right: 5px;
@@ -117,6 +115,27 @@ const machine = useMachine(),
 .tools button.run:hover:not(:disabled) {
   background: #b0e5cc;
   color: #10251e;
+}
+.tools button.run.pausing {
+  background: #e8b86d;
+  color: #31230e;
+}
+.tools button.run.pausing:hover:not(:disabled) {
+  background: #ffd296;
+  color: #31230e;
+}
+@media (max-width: 1200px) {
+  .step-label {
+    display: none;
+  }
+  .tools button.run {
+    min-width: 91px;
+  }
+}
+@media (max-width: 420px) {
+  .tools button.assemble svg {
+    display: none;
+  }
 }
 .tools select {
   background: transparent;
