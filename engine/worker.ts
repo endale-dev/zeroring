@@ -34,6 +34,7 @@ let timer: ReturnType<typeof setTimeout>,
   paint = 0;
 let breaks = new Set<number>(),
   target: number | undefined,
+  returnStack: bigint | undefined,
   single = false,
   skip = false,
   address = base;
@@ -123,7 +124,7 @@ function batch() {
         status = "Breakpoint";
         break;
       }
-      if (target === ip) {
+      if (target === ip && returnStack === cpu.read("RSP")) {
         status = "Paused";
         break;
       }
@@ -201,6 +202,7 @@ async function receive(m: WorkerMessage) {
         m.type === "over" && i?.mnemonic === "call"
           ? i.address + i.bytes.length
           : undefined;
+      returnStack = target ? cpu.read("RSP") : undefined;
       single = m.type !== "run" && !target;
       skip = status === "Breakpoint" || m.type !== "run";
       started = next = performance.now();

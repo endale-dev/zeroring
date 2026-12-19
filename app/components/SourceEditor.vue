@@ -43,6 +43,13 @@ onMounted(() => {
   );
   editor.onDidChangeModelContent(() => {
     project.file.source = editor.getValue();
+    // Monaco tracks line decorations across edits. Keep the source breakpoint list aligned.
+    const tracked = decorations
+      .getRanges()
+      .filter((_, idx) => idx < project.file.lines.length)
+      .map((r) => r.startLineNumber);
+    if (tracked.length === project.file.lines.length)
+      project.file.lines = tracked;
   });
   editor.onDidChangeCursorPosition(({ position: p }) => {
     project.line = p.lineNumber;

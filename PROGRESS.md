@@ -12,7 +12,7 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 8. Flags and disassembly. Chrome verified AH, zero extension, CF, ZF and conditional jumps.
 - [x] 9. Memory and stack. Chrome verified mapped BSS, endian byte order, search and reset. Vue type check passed.
 - [x] 10. System calls and terminal. Chrome verified UTF-8 partial read, EOF, write, exit, RCX and R11.
-- [ ] 11. Source debugging
+- [x] 11. Source debugging. Chrome tested variable widths, step over, interrupting a call, continue and diagnostic lines.
 - [ ] 12. Examples and reference
 - [ ] 13. Local projects
 - [ ] 14. Performance and safety

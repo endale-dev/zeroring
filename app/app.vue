@@ -6,6 +6,8 @@ const project = useProject(),
   m = useMachine(),
   ui = useLayout(),
   o = ui.options;
+import { useShortcuts } from "./shortcuts";
+useShortcuts();
 onMounted(() => m.assemble());
 onBeforeUnmount(() => m.stop());
 </script>
