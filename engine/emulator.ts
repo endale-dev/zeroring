@@ -28,7 +28,8 @@ export function emulator(uc: Unicorn, program: Program): Emulator {
     for (const r of program.regions)
       cpu.mem_map(r.start, r.mapped, r.name === ".text" ? 5 : 3);
     // The WASM allocator may recycle pages when a CPU is reset.
-    for (const r of program.regions) api.patch(r.start,new Uint8Array(r.mapped));
+    for (const r of program.regions)
+      api.patch(r.start, new Uint8Array(r.mapped));
     for (const r of program.regions)
       if (r.name === ".text" || r.name === ".data") {
         const offset = r.start - program.regions[0]!.start;

@@ -44,6 +44,7 @@ export const useMachine = defineStore("machine", () => {
     worker = undefined;
     status.value = "Stopped";
     program.value = snap.value = prior.value = undefined;
+    found.value = undefined;
     p.current = undefined;
   }
   function fail(errors: Diagnostic[]) {
@@ -74,6 +75,17 @@ export const useMachine = defineStore("machine", () => {
     worker.onmessage = ({ data }: MessageEvent<Response>) => {
       clearTimeout(timer);
       if (data.errors) return fail(data.errors);
+      if (data.snapshot?.status === "Running") {
+        timer = setTimeout(() => {
+          stop();
+          fail([
+            {
+              message:
+                "Execution worker stopped responding. Assemble to restart.",
+            },
+          ]);
+        }, 8000);
+      }
       if (data.found) found.value = { address: data.found };
       if (data.notice) ui.notify(data.notice);
       if (data.program) {
@@ -90,6 +102,7 @@ export const useMachine = defineStore("machine", () => {
       p.problems = s.diagnostics;
       for (const chunk of s.output)
         text.value += decoder.decode(chunk, { stream: true });
+      if (s.status === "Exited") text.value += decoder.decode();
       if (s.status === "Waiting") ui.bottom("Terminal");
       if (s.status === "Error") ui.bottom("Problems");
       if (after && data.program) {

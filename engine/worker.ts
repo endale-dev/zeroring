@@ -104,11 +104,44 @@ function execute(i: Instruction) {
       status = "Exited";
       exit = result.exit;
     }
-  } else cpu.step();
+  } else {
+    cpu.step();
+    // Unicorn's count hook can stop between iterations of a REP string instruction.
+    if (/^rep\w*\s/.test(i.mnemonic)) {
+      let iterations = 1;
+      while (cpu.read("RIP") === BigInt(i.address)) {
+        if (
+          ++iterations > 65537 ||
+          performance.now() - started > limits.maxTime
+        )
+          throw Error("Repeated string operation exceeded its safety limit.");
+        cpu.step();
+      }
+    }
+  }
   last = i;
   count++;
   history.push(i.address);
   if (history.length > 100) history.shift();
+}
+function explain(error: unknown) {
+  const text = String(error),
+    op = current()?.mnemonic;
+  if (op === "div" || op === "idiv")
+    return "Division fault. Check for a zero divisor or a quotient too large for the destination.";
+  if (
+    (op === "push" || op === "call") &&
+    cpu.read("RSP") <= BigInt(stackTop - 65536)
+  )
+    return "Stack overflow. The stack has a 64 KiB limit.";
+  if (/INSN_INVALID|invalid instruction/i.test(text))
+    return "Illegal or unsupported instruction at RIP.";
+  if (/UNMAPPED|PROT/.test(text))
+    return (
+      "Invalid memory access. Check the pointer and region permissions. " +
+      text.split("\n").at(-1)
+    );
+  return text;
 }
 function batch() {
   const begin = performance.now();
@@ -148,7 +181,7 @@ function batch() {
     }
   } catch (e) {
     status = "Error";
-    diagnostics = [{ message: String(e), line: current()?.line }];
+    diagnostics = [{ message: explain(e), line: current()?.line }];
   }
   if (status !== "Running" || performance.now() - paint > 40) publish();
   if (status === "Running")
@@ -196,7 +229,17 @@ async function receive(m: WorkerMessage) {
     case "over": {
       if (status === "Running") return;
       const i = current();
-      limits = m.limits;
+      limits = {
+        ...m.limits,
+        maxTime: Math.min(
+          600000,
+          Math.max(100, Number(m.limits.maxTime) || 30000),
+        ),
+        maxSteps: Math.min(
+          10000000,
+          Math.max(1, Math.trunc(m.limits.maxSteps) || 100000),
+        ),
+      };
       breaks = new Set(m.breaks);
       target =
         m.type === "over" && i?.mnemonic === "call"
