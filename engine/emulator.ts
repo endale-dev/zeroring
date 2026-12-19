@@ -9,9 +9,9 @@ import {
 export function emulator(uc: Unicorn, program: Program): Emulator {
   const cpu = new uc.Unicorn(uc.ARCH_X86, uc.MODE_64);
   const api: Emulator = {
-    read: (name) => BigInt.asUintN(64, cpu.reg_read_i64(uc["X86_REG_" + name])),
+    read: (name) => BigInt.asUintN(64, cpu.reg_read_i64(uc[`X86_REG_${name}`]!)),
     write: (name, value) =>
-      cpu.reg_write_i64(uc["X86_REG_" + name], BigInt.asIntN(64, value)),
+      cpu.reg_write_i64(uc[`X86_REG_${name}`]!, BigInt.asIntN(64, value)),
     memory: (address, size) =>
       new Uint8Array(cpu.mem_read(address, size)).slice(),
     patch: (address, bytes) => cpu.mem_write(address, bytes),

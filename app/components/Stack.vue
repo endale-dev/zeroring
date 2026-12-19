@@ -20,7 +20,12 @@ const rows = computed(() => {
       offset >= 0 &&
       offset <= old.stack.length - 8 &&
       new DataView(old.stack.buffer).getBigUint64(offset, true) !== value;
-    return { address, value, changed };
+    const call = s.last;
+    const returnedTo =
+      call?.mnemonic === "call" &&
+      BigInt(address) === s.regs.RSP &&
+      value === BigInt(call.address + call.bytes.length);
+    return { address, value, changed, returnedTo };
   });
 });
 function show(address: number) {
@@ -58,7 +63,8 @@ watch(
       <button title="Follow value" @click="show(Number(r.value))">
         {{ hex(r.value, 16) }}
       </button>
-      <span>{{ BigInt.asIntN(64, r.value) }}</span><span>{{ r.value }}</span>
+      <span>{{ BigInt.asIntN(64, r.value) }}</span><span>{{ r.value }}</span
+      ><span v-if="r.returnedTo" class="accent">Return address</span>
     </div>
   </div>
 </template>
@@ -66,7 +72,7 @@ watch(
 .stackrow {
   display: grid;
   align-items: center;
-  grid-template-columns: 75px 120px 180px 170px 170px;
+  grid-template-columns: 75px 120px 180px 170px 170px auto;
   font-size: 12px;
   min-width: max-content;
   padding: 0 12px;

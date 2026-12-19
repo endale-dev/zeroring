@@ -2,7 +2,7 @@
 
 Work in order through the numbered milestones below. The first unchecked item is current. Each entry records verification and outstanding constraints. See docs for dependency and design decisions.
 
-- [x] 1. Isolated empty GitHub repository on main, strict Nuxt SPA, Tailwind, Pinia, testing toolchain. Checked manifest and configuration syntax. Registry installation in progress, lockfile to follow.
+- [x] 1. Isolated empty GitHub repository on main, strict Nuxt SPA, Tailwind, Pinia, testing toolchain. Checked manifest and configuration syntax. Lockfile added with the browser proof.
 - [x] 2. Browser proof of concept. Chrome verified real bytes, BigInt, disassembly, memory and bounded stepping. Locked dependencies. See docs/dependencies.md for distribution requirements.
 - [x] 3. Toolchain adapters. Chrome checked relative data, _start, push/pop, source lines and BSS. Use text end as translation limit.
 - [x] 4. Worker and protocol. Verified Chrome worker step, 1000-instruction loop cap, reset and termination.
@@ -17,4 +17,11 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 13. Local projects. Vitest checked restored files, breakpoint lines, duplicate names and deletion. Static app smoke test passed.
 - [x] 14. Performance and safety. Verified memory faults, division, invalid opcode, unsupported calls, stack overflow, REP, EFAULT and lint.
 - [x] 15. Themes and responsive polish. Static production app passed Chrome tests across 1366×768, 1920×1080 and 390×844. Fixed cross-region scrolling and verified input, stop, session restore and breakpoints.
-- [ ] 16. Verification and deployment
+- [x] 16. Verification and deployment. Passed strict Nuxt and worker type checks, lint, 2 Vitest tests, 45 Playwright engine tests and 3 Playwright UI tests. Verified static artifacts. Public deployment pending owner licensing decision.
+
+## Remaining release work and known limits
+
+- The application runs in the browser and can be previewed locally. No hosted service was provisioned. Public release still needs the owner's license decision and a complete source distribution. Review [dependencies](docs/dependencies.md).
+- Verified in desktop Chrome including a narrow viewport. Other browsers and real touch devices remain unverified. The static build warns about large chunks and Nuxt sourcemap/cache-driver resolution on this Windows setup. The generated app runs without a server runtime.
+- See [architecture](docs/architecture.md) for the single-file flat image, raw flags, mapping limitations, bounded history and worker timeouts. No arbitrary Linux ELF loading, kernel, reverse stepping, shared URLs or automatic stack unwinding.
+- The dependency lock, browser tests and release commands in README.md are the handoff for subsequent changes.

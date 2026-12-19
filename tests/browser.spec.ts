@@ -36,6 +36,8 @@ test("assemble, step, run and inspect the static app", async ({ page }) => {
   await expect(page.locator("footer")).toContainText("Stopped");
   await page.keyboard.press("F5");
   await expect(page.locator("footer")).toContainText("Exited");
+  await page.keyboard.press("Control+f");
+  await expect(page.locator(".find-widget")).toBeVisible();
   expect(errors).toEqual([]);
 });
 test("files, breakpoint, themes and phone views", async ({ page }) => {

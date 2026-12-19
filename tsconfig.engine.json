@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "WebWorker"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "types": [],
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["engine/**/*.ts", "examples/**/*.ts", "reference/**/*.ts"]
+}

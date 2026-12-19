@@ -5,10 +5,13 @@
   "scripts": {
     "dev": "nuxt dev",
     "generate": "nuxt generate",
-    "typecheck": "nuxt typecheck",
-    "lint": "eslint app engine tests",
+    "postgenerate": "node scripts/verify-static.mjs",
+    "typecheck": "nuxt typecheck && tsc -p tsconfig.engine.json",
+    "lint": "eslint app engine tests examples reference",
     "test": "vitest run",
     "e2e": "playwright test",
+    "test:engine": "node scripts/check.mjs && playwright test -c playwright.engine.config.ts",
+    "preview": "sirv .output/public --host 127.0.0.1 --port 4174",
     "postinstall": "node scripts/runtime.mjs"
   },
   "dependencies": {
@@ -30,6 +33,7 @@
   "devDependencies": {
     "@playwright/test": "^1.56.0",
     "@types/node": "^22",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.0",
     "eslint-plugin-vue": "^10",
     "prettier": "^3",

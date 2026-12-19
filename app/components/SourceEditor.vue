@@ -42,6 +42,23 @@ onMounted(() => {
     },
     { flush: "post" },
   );
+  function find(event: KeyboardEvent) {
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.key === "f" &&
+      !editor.hasWidgetFocus()
+    ) {
+      event.preventDefault();
+      ui.side = "";
+      ui.mobile = "Editor";
+      nextTick(() => {
+        editor.focus();
+        editor.trigger("keyboard", "actions.find", null);
+      });
+    }
+  }
+  window.addEventListener("keydown", find, true);
+  onBeforeUnmount(() => window.removeEventListener("keydown", find, true));
   const decorations = editor.createDecorationsCollection();
   watch(
     () => project.file.id,
