@@ -74,8 +74,11 @@ function resize(axis: "width" | "height", e: PointerEvent) {
       <nav class="rail"><slot name="rail" /></nav>
       <aside v-if="ui.side" class="drawer">
         <div class="bar">
-          <b>{{ ui.side }}</b
-          ><button class="ml-auto" title="Close" @click="ui.side = ''">
+          <b>{{ ui.side }}</b><button
+            class="ml-auto"
+            title="Close"
+            @click="ui.side = ''"
+          >
             ✕
           </button>
         </div>

@@ -7,7 +7,7 @@ Work in order through the numbered milestones below. The first unchecked item is
 - [x] 3. Toolchain adapters. Chrome checked relative data, _start, push/pop, source lines and BSS. Use text end as translation limit.
 - [x] 4. Worker and protocol. Verified Chrome worker step, 1000-instruction loop cap, reset and termination.
 - [x] 5. Resizable workspace. Vue type check passed. Layout uses native grid and pointer capture with local preferences.
-- [ ] 6. Monaco
+- [x] 6. Monaco. Verified Monaco and xterm browser smoke test and Vue types. Hover content follows in milestone 12.
 - [ ] 7. Controls and registers
 - [ ] 8. Flags and disassembly
 - [ ] 9. Memory and stack
