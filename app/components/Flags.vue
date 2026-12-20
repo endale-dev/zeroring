@@ -36,11 +36,8 @@ function bit(value: bigint, index: number) {
 }
 </script>
 <template>
-  <section v-if="m.snap" class="flags">
-    <div class="caption flex items-center justify-between">
-      CPU flags <span class="mono">RFLAGS</span>
-    </div>
-    <div class="flex justify-between gap-1 mt-3">
+  <section v-if="m.snap" class="flags" aria-label="CPU flags">
+    <div class="flex justify-between gap-1">
       <div
         v-for="[name, index, tip] in flags"
         :key="name"
@@ -79,21 +76,14 @@ function bit(value: bigint, index: number) {
 }
 .flag strong {
   display: block;
-  padding: 5px 0;
-  border-radius: 4px;
-  border: 1px solid var(--edge);
-  background: var(--editor);
-  margin-top: 5px;
+  margin-top: 3px;
   font-size: 13px;
   font-weight: 500;
 }
 .flag.set strong {
   color: var(--mint);
-  background: var(--tint);
-  border-color: var(--mint);
 }
 .flag.diff strong {
   color: var(--amber);
-  border-color: var(--amber);
 }
 </style>

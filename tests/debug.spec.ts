@@ -32,3 +32,29 @@ test("undefined symbol line", async ({ page }) => {
   });
   expect(response.errors?.[0]?.line).toBe(2);
 });
+
+test("a temporary target can stop inside a call and respects earlier breakpoints", async ({
+  page,
+}) => {
+  const send = await createEngine(page);
+  const p = (
+    await send({
+      type: "assemble",
+      source: "call fn\njmp done\nfn: inc eax\nret\ndone: nop",
+    })
+  ).program!;
+  const inside = await send({ ...run, until: p.symbols.fn! });
+  expect(inside.snapshot?.status).toBe("Paused");
+  expect(inside.snapshot?.regs.RIP).toBe(BigInt(p.symbols.fn!));
+  expect(inside.snapshot?.count).toBe(1);
+  await send({ type: "reset" });
+  const stopped = await send({
+    ...run,
+    until: p.symbols.done!,
+    breaks: [p.symbols.fn!],
+  });
+  expect(stopped.snapshot?.status).toBe("Breakpoint");
+  const resumed = await send({ ...run, breaks: [p.symbols.fn!] });
+  expect(resumed.snapshot?.status).toBe("Exited");
+  expect(resumed.snapshot?.regs.RAX).toBe(1n);
+});

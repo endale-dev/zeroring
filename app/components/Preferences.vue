@@ -9,6 +9,9 @@ const o = useLayout().options;
         o.font
       }}</label
     >
+    <label
+      >Activity bar <input v-model="o.activityBar" type="checkbox"
+    /></label>
     <label>Minimap <input v-model="o.minimap" type="checkbox" /></label>
     <label>Light mode <input v-model="o.light" type="checkbox" /></label>
     <label
@@ -34,6 +37,7 @@ const o = useLayout().options;
     <div
       v-for="[key, label] in [
         ['Ctrl Enter', 'Assemble and run'],
+        ['F4', 'Run to cursor'],
         ['F5', 'Run / Pause / Continue'],
         ['Shift F5', 'Stop'],
         ['F9', 'Breakpoint'],

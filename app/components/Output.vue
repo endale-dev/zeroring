@@ -1,28 +1,10 @@
 <script setup lang="ts">
-import {
-  ChevronDown,
-  Copy,
-  Download,
-  Terminal as Prompt,
-  MemoryStick,
-  Layers,
-  Binary,
-  CircleAlert,
-  History,
-} from "lucide-vue-next";
+import { Copy, Download, Trash2 } from "lucide-vue-next";
 import { hex, octet } from "../../engine/types";
 import { download } from "../files";
 const ui = useLayout(),
   m = useMachine(),
   p = useProject();
-const icons: Record<string, typeof Prompt> = {
-  Terminal: Prompt,
-  Memory: MemoryStick,
-  Stack: Layers,
-  "Machine code": Binary,
-  Problems: CircleAlert,
-  History,
-};
 const binary = ref(false);
 const bytes = computed(() =>
   Array.from(
@@ -30,9 +12,9 @@ const bytes = computed(() =>
     (v) => (binary.value ? v.toString(2).padStart(8, "0") : octet(v)),
   ).join(" "),
 );
-async function copy() {
-  await navigator.clipboard.writeText(bytes.value);
-  ui.notify("Copied text section");
+async function copy(value: string) {
+  await navigator.clipboard.writeText(value);
+  ui.notify("Copied");
 }
 </script>
 <template>
@@ -50,18 +32,17 @@ async function copy() {
       :class="{ selected: ui.lower === name }"
       @click="ui.lower = name"
     >
-      <component :is="icons[name]" />{{ name
+      {{ name
       }}<small v-if="name === 'Problems' && p.problems.length" class="error">{{
         p.problems.length
       }}</small>
     </button>
-    <button
-      class="ml-auto"
-      title="Collapse panel"
-      @click="ui.options.bottom = false"
-    >
-      <ChevronDown />
-    </button>
+    <div v-if="ui.lower === 'Terminal'" class="output-actions flex ml-auto">
+      <button title="Copy output" @click="copy(m.text)"><Copy /></button
+      ><button title="Download output" @click="download('output.txt', m.text)">
+        <Download /></button
+      ><button title="Clear terminal" @click="m.text = ''"><Trash2 /></button>
+    </div>
   </div>
   <Console v-if="ui.lower === 'Terminal'" />
   <Memory v-else-if="ui.lower === 'Memory'" />
@@ -70,7 +51,9 @@ async function copy() {
     <button @click="binary = !binary">
       {{ binary ? "Show hex" : "Show binary" }}
     </button>
-    <button :disabled="!m.program" @click="copy"><Copy />Copy .text</button>
+    <button :disabled="!m.program" @click="copy(bytes)">
+      <Copy />Copy .text
+    </button>
     <button
       :disabled="!m.program"
       @click="download('image.bin', m.program!.bytes)"
@@ -102,3 +85,10 @@ async function copy() {
     >
   </div>
 </template>
+<style>
+main .output-actions button:not(.monaco-editor *) {
+  padding: 0 7px;
+  min-height: 28px;
+  border: 0;
+}
+</style>

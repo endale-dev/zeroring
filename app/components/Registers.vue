@@ -21,21 +21,6 @@ function edit(name: Register) {
 }
 </script>
 <template>
-  <div class="bar">
-    <b>General purpose</b
-    ><select
-      v-model="o.format"
-      aria-label="Number representation"
-      class="ml-auto"
-    >
-      <option
-        v-for="f in ['Hex', 'Unsigned', 'Signed', 'Binary', 'ASCII']"
-        :key="f"
-      >
-        {{ f }}
-      </option>
-    </select>
-  </div>
   <div v-if="m.snap" class="scroll regs mono">
     <div
       v-for="n in names"
@@ -83,11 +68,7 @@ function edit(name: Register) {
     </div>
   </div>
   <div v-else class="p-5 muted">
-    {{
-      m.status === "Assembling"
-        ? "Loading CPU…"
-        : "Assemble the file to inspect registers."
-    }}
+    {{ m.status === "Assembling" ? "Assembling…" : "No active session" }}
   </div>
 </template>
 <style>
@@ -152,8 +133,16 @@ function edit(name: Register) {
   height: 3px;
   background: var(--mint);
 }
-.inspector select {
+main .inspector select {
+  min-width: 62px;
+  width: 88px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
   min-height: 24px;
   font-size: 12px;
+}
+.inspector select option {
+  background: var(--panel);
 }
 </style>

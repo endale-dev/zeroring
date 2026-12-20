@@ -7,6 +7,7 @@ import type {
   Status,
 } from "../../engine/protocol";
 import type { Program, Diagnostic } from "../../engine/types";
+type Request = Command | "auto" | { line: number };
 export const useMachine = defineStore("machine", () => {
   const found = shallowRef<{ address: number }>();
   const ui = useLayout(),
@@ -17,6 +18,16 @@ export const useMachine = defineStore("machine", () => {
   const status = ref<Status>("Idle"),
     text = ref(""),
     points = ref<number[]>([]);
+  // Auto-step is an explicit action. Run and Continue never inherit its delay.
+  const auto = ref(false);
+  const tracing = computed(
+    () =>
+      status.value === "Paused" ||
+      status.value === "Breakpoint" ||
+      status.value === "Waiting" ||
+      status.value === "Error" ||
+      (status.value === "Running" && auto.value),
+  );
   const running = computed(() => status.value === "Running");
   const paused = computed(() =>
     ["Paused", "Ready", "Breakpoint"].includes(status.value),
@@ -35,7 +46,9 @@ export const useMachine = defineStore("machine", () => {
       ? undefined
       : instructions.value.get(Number(snap.value?.regs.RIP)),
   );
-  const recent = computed(() => new Set(snap.value?.history.slice(-4, -1)));
+  const recent = computed(
+    () => new Set(tracing.value ? snap.value?.history.slice(-4, -1) : []),
+  );
   const action = computed(() =>
     running.value
       ? "Pause"
@@ -52,7 +65,7 @@ export const useMachine = defineStore("machine", () => {
   watch(
     () => ui.options.speed,
     (speed) => {
-      if (running.value || status.value === "Waiting")
+      if (auto.value && (running.value || status.value === "Waiting"))
         send({ type: "speed", speed });
     },
   );
@@ -66,6 +79,7 @@ export const useMachine = defineStore("machine", () => {
     clearTimeout(timer);
     worker?.terminate();
     worker = undefined;
+    auto.value = false;
     status.value = "Stopped";
     program.value = snap.value = prior.value = undefined;
     found.value = undefined;
@@ -77,7 +91,7 @@ export const useMachine = defineStore("machine", () => {
     p.problems = errors;
     ui.bottom("Problems");
   }
-  function assemble(after?: Command) {
+  function assemble(after?: Request) {
     stop();
     status.value = "Assembling";
     p.problems = [];
@@ -146,11 +160,28 @@ export const useMachine = defineStore("machine", () => {
   watch(breaks, (b) => {
     if (program.value) send({ type: "breaks", breaks: b });
   });
-  function execute(type: Command) {
+  function execute(request: Request) {
     if (busy.value) return;
-    if (!paused.value) return assemble(type);
-    const { speed, maxSteps, maxTime } = ui.options;
-    send({ type, limits: { speed, maxSteps, maxTime }, breaks: breaks.value });
+    if (!paused.value) return assemble(request);
+    const toCursor = typeof request === "object";
+    const until = toCursor
+      ? program.value?.instructions.find((i) => i.line === request.line)
+          ?.address
+      : undefined;
+    if (toCursor && until === undefined) {
+      ui.notify("No instruction on line " + request.line);
+      return;
+    }
+    const { maxSteps, maxTime } = ui.options;
+    auto.value = request === "auto";
+    const speed = auto.value ? ui.options.speed : 0;
+    const type = toCursor || request === "auto" ? "run" : request;
+    send({
+      type,
+      until,
+      limits: { speed, maxSteps, maxTime },
+      breaks: breaks.value,
+    });
   }
   watch(
     () => [p.file.id, p.file.source],
@@ -162,6 +193,8 @@ export const useMachine = defineStore("machine", () => {
     },
   );
   return {
+    auto,
+    tracing,
     instructions,
     recent,
     action,

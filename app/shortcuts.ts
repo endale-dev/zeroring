@@ -7,6 +7,7 @@ export function useShortcuts() {
     const action: Record<string, () => void> = {
       "ctrl+s": () => p.save(true),
       "ctrl+Enter": () => m.assemble("run"),
+      F4: () => m.execute({ line: p.line }),
       F5: () => (event.shiftKey ? m.stop() : m.toggleRun()),
       F9: () => p.toggle(p.line),
       F10: () => m.execute("over"),

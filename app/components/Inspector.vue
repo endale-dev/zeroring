@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Cpu, ListTree, BookOpen, PanelRightClose } from "lucide-vue-next";
 import { hex, octet, type Instruction } from "../../engine/types";
 const ui = useLayout(),
   m = useMachine(),
@@ -13,9 +12,10 @@ watch(
   async () => {
     choice.value = undefined;
     await nextTick();
-    document
-      .querySelector(".disasm .here")
-      ?.scrollIntoView({ block: "nearest" });
+    if (m.tracing)
+      document
+        .querySelector(".disasm .here")
+        ?.scrollIntoView({ block: "nearest" });
   },
 );
 function choose(i: Instruction) {
@@ -33,24 +33,26 @@ function toggle(i: Instruction) {
 <template>
   <div class="bar tabs">
     <button
-      v-for="[name, icon] in [
-        ['Registers', Cpu],
-        ['Disassembly', ListTree],
-        ['Details', BookOpen],
-      ] as const"
+      v-for="name in ['Registers', 'Disassembly', 'Details']"
       :key="name"
       :class="{ selected: ui.upper === name }"
       @click="ui.upper = name"
     >
-      <component :is="icon" />{{ name }}
+      {{ name }}
     </button>
-    <button
+    <select
+      v-if="ui.upper === 'Registers'"
+      v-model="ui.options.format"
+      aria-label="Number representation"
       class="ml-auto"
-      title="Hide inspector"
-      @click="ui.options.right = false"
     >
-      <PanelRightClose />
-    </button>
+      <option
+        v-for="f in ['Hex', 'Unsigned', 'Signed', 'Binary', 'ASCII']"
+        :key="f"
+      >
+        {{ f }}
+      </option>
+    </select>
   </div>
   <template v-if="ui.upper === 'Registers'"><Registers /><Flags /></template>
   <template v-else>
@@ -59,9 +61,10 @@ function toggle(i: Instruction) {
         v-for="i in m.program?.instructions"
         :key="i.address"
         :class="{
-          here: m.current === i,
+          here: m.tracing && m.current === i,
           picked: choice === i,
-          'just-ran': m.current !== i && m.snap?.last?.address === i.address,
+          'just-ran':
+            m.tracing && m.current !== i && m.snap?.last?.address === i.address,
           recent:
             m.current !== i &&
             m.snap?.last?.address !== i.address &&

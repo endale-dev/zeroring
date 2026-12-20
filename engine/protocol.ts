@@ -42,7 +42,7 @@ export interface ExecutionSnapshot {
 export type Command = "run" | "step" | "over";
 export type WorkerMessage =
   | { type: "assemble"; source: string }
-  | { type: Command; limits: Limits; breaks: number[] }
+  | { type: Command; limits: Limits; breaks: number[]; until?: number }
   | { type: "reset" | "pause" }
   | { type: "speed"; speed: number }
   | { type: "breaks"; breaks: number[] }

@@ -31,8 +31,8 @@ function resize(axis: "width" | "height", e: PointerEvent) {
     <header class="flex items-center">
       <strong class="brand flex items-center">
         <svg
-          width="29"
-          height="29"
+          width="24"
+          height="24"
           viewBox="0 0 32 32"
           fill="none"
           stroke="currentColor"
@@ -71,8 +71,10 @@ function resize(axis: "width" | "height", e: PointerEvent) {
       </button>
     </div>
     <div class="flex flex-1 min-h-0 relative">
-      <nav class="rail"><slot name="rail" /></nav>
-      <aside v-if="ui.side" class="drawer">
+      <nav class="rail" :class="{ optional: !o.activityBar }">
+        <slot name="rail" />
+      </nav>
+      <aside v-if="ui.side" class="drawer" :class="{ flush: !o.activityBar }">
         <div class="bar">
           <b>{{ ui.side }}</b><button
             class="ml-auto"

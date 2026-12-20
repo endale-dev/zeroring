@@ -50,7 +50,7 @@ main.light {
   color-scheme: light;
 }
 header {
-  height: 55px;
+  height: 48px;
   flex: none;
   padding: 0 13px;
   gap: 10px;
@@ -60,7 +60,7 @@ header {
 }
 .brand {
   gap: 8px;
-  font-size: 17px;
+  font-size: 16px;
   letter-spacing: -0.6px;
   margin-right: 12px;
   font-weight: 650;
@@ -202,7 +202,7 @@ article,
   flex: none;
 }
 .bar {
-  height: 39px;
+  height: 36px;
   display: flex;
   flex: none;
   align-items: center;
@@ -216,11 +216,9 @@ article,
 }
 .bar b,
 .caption {
-  text-transform: uppercase;
-  font-size: 11px;
-  letter-spacing: 1.05px;
+  font-size: 12px;
   color: var(--muted);
-  font-weight: 650;
+  font-weight: 550;
 }
 .tabs {
   padding-left: 6px;
@@ -234,7 +232,7 @@ article,
   border-bottom: 2px solid transparent;
 }
 .tabs button.selected:not(.monaco-editor *) {
-  color: var(--mint);
+  color: var(--text);
   border-color: var(--mint);
 }
 .mono,

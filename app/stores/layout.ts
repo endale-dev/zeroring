@@ -8,6 +8,7 @@ export const useLayout = defineStore("layout", () => {
     minimap: false,
     scrollback: 1000,
     speed: 1,
+    activityBar: false,
     maxSteps: 100000,
     maxTime: 30000,
     right: true,
@@ -20,6 +21,7 @@ export const useLayout = defineStore("layout", () => {
       JSON.parse(localStorage.getItem("zr.options") || "{}"),
     );
   } catch {}
+  if (![1, 5, 10, 50, 100].includes(options.speed)) options.speed = 1;
   watch(options, () => {
     try {
       localStorage.setItem("zr.options", JSON.stringify(options));

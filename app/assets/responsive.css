@@ -31,11 +31,16 @@ main .reg button:first-child:disabled {
 .reg button:first-child:disabled svg {
   visibility: hidden;
 }
-header > button {
-  flex: none;
+@media (min-width: 761px) {
+  main .rail.optional {
+    display: none;
+  }
+  main .drawer.flush {
+    left: 0;
+  }
 }
 main .reg {
-  min-height: clamp(24px, calc((100dvh - 314px) / 18), 38px);
+  min-height: clamp(24px, calc((100dvh - 210px) / 18), 38px);
 }
 main .reg button:not(.monaco-editor *) {
   min-height: 22px;
@@ -50,15 +55,6 @@ main .flags {
   padding: 12px 17px 14px;
 }
 main .brand svg {
-  flex: none;
-}
-main .console > div:first-child {
-  white-space: nowrap;
-  overflow: auto;
-  scrollbar-width: none;
-  flex: none;
-}
-main .console > div:first-child > svg {
   flex: none;
 }
 @media (min-width: 1600px) {
@@ -111,18 +107,11 @@ main .console > div:first-child > svg {
   main .regs {
     font-size: 12px;
   }
-  main .inspector > .tabs svg,
-  main .bottom > .tabs svg {
-    display: none;
+  main header > div:last-child {
+    grid-column: 4;
   }
   main .tabs button:not(.monaco-editor *) {
     padding-inline: 8px;
-  }
-  main .console .text-xs {
-    display: none;
-  }
-  main .console button:first-of-type {
-    margin-left: auto;
   }
 }
 @media (max-width: 760px) {
@@ -130,20 +119,12 @@ main .console > div:first-child > svg {
     grid-template-columns: auto 1fr auto auto;
     gap: 0;
   }
-  main header > button {
+  main .menus {
     display: none !important;
   }
-  main header > div:last-child {
-    grid-column: 4;
-  }
+
   main header > div:last-child button:nth-child(-n + 2),
-  main .arch,
-  main .tools i,
-  main .inspector > .tabs button:last-child,
-  main .bottom > .tabs button:last-child {
-    display: none;
-  }
-  main .tools label svg {
+  main .tools i {
     display: none;
   }
   main .tools {
@@ -168,17 +149,19 @@ main .console > div:first-child > svg {
   main .drawer {
     left: 40px;
   }
-  main .bottom > .tabs svg,
-  main .inspector > .tabs svg {
-    display: none;
-  }
+
   main footer {
-    gap: 12px;
+    gap: 10px;
+    padding-inline: 9px;
+    justify-content: space-between;
     overflow: auto;
     scrollbar-width: none;
   }
+  main footer .desktop-info {
+    display: none;
+  }
   main .reg {
-    min-height: clamp(23px, calc((100dvh - 394px) / 18), 36px);
+    min-height: clamp(23px, calc((100dvh - 290px) / 18), 36px);
     grid-template-columns: 78px minmax(0, 1fr) 24px;
   }
   main .regs {
@@ -194,16 +177,12 @@ main .console > div:first-child > svg {
     content: "stdin";
     font-size: 12px;
   }
-  main .console > div:first-child {
-    font-size: 10px;
-  }
-  main .console button {
-    margin-left: 0;
-  }
-  main .console > div:first-child > span:first-of-type {
-    display: none;
-  }
   main .flags {
     padding: 10px;
+  }
+}
+@media (max-width: 370px) {
+  main footer .mono {
+    display: none;
   }
 }

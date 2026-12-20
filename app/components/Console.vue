@@ -2,10 +2,8 @@
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import "@xterm/xterm/css/xterm.css";
-import { Copy, Download, Trash2, Check, CornerDownLeft } from "lucide-vue-next";
-import { download } from "../files";
+import { CornerDownLeft } from "lucide-vue-next";
 const ui = useLayout(),
-  p = useProject(),
   m = useMachine();
 const host = ref<HTMLDivElement>(),
   input = ref(""),
@@ -14,14 +12,6 @@ let terminal: Terminal, observer: ResizeObserver;
 function submit(eof = false) {
   m.send({ type: "input", value: eof ? "" : input.value + "\n", eof });
   input.value = "";
-}
-function clear() {
-  terminal.reset();
-  m.text = "";
-}
-async function copy() {
-  await navigator.clipboard.writeText(m.text);
-  ui.notify("Terminal output copied");
 }
 onMounted(() => {
   terminal = new Terminal({
@@ -77,24 +67,7 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div class="console flex flex-col flex-1 min-h-0">
-    <div class="flex items-center muted gap-2">
-      <template v-if="m.program"
-        ><Check class="accent" :size="15" />Assembled {{ p.file.name }}
-        <span>·</span> {{ m.program.regions[0]?.size }} bytes of code</template
-      >
-      <span v-else>{{
-        m.status === "Assembling"
-          ? "Assembling…"
-          : "Assemble to start a session"
-      }}</span>
-      <span class="ml-auto text-xs">Linux x86-64 · Educational</span>
-      <button title="Copy output" @click="copy"><Copy /></button>
-      <button title="Download output" @click="download('output.txt', m.text)">
-        <Download />
-      </button>
-      <button title="Clear terminal" @click="clear"><Trash2 /></button>
-    </div>
-    <div ref="host" class="flex-1 min-h-0 mt-2 overflow-hidden" />
+    <div ref="host" class="flex-1 min-h-0 overflow-hidden" />
     <form
       v-if="m.status === 'Waiting'"
       class="flex items-center gap-2"
@@ -111,7 +84,7 @@ onBeforeUnmount(() => {
       /><button><CornerDownLeft />Send</button
       ><button type="button" @click="submit(true)">EOF</button>
     </form>
-    <span v-if="m.status === 'Exited'" class="accent"
+    <span v-if="m.status === 'Exited'" class="muted"
       >Process exited{{
         m.snap?.exit !== undefined
           ? " with code " + m.snap.exit

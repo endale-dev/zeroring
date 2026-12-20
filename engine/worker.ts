@@ -159,7 +159,10 @@ function batch() {
         status = "Breakpoint";
         break;
       }
-      if (target === ip && returnStack === cpu.read("RSP")) {
+      if (
+        target === ip &&
+        (returnStack === undefined || returnStack === cpu.read("RSP"))
+      ) {
         status = "Paused";
         break;
       }
@@ -263,11 +266,12 @@ async function receive(m: WorkerMessage) {
         ),
       };
       breaks = new Set(m.breaks);
-      target =
-        m.type === "over" && i?.mnemonic === "call"
-          ? i.address + i.bytes.length
-          : undefined;
-      returnStack = target ? cpu.read("RSP") : undefined;
+      target = m.type === "run" ? m.until : undefined;
+      returnStack = undefined;
+      if (m.type === "over" && i?.mnemonic === "call") {
+        target = i.address + i.bytes.length;
+        returnStack = cpu.read("RSP");
+      }
       single = m.type !== "run" && !target;
       skip = status === "Breakpoint" || m.type !== "run";
       started = next = performance.now();

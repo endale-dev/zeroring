@@ -115,8 +115,8 @@ onMounted(() => {
       const line = machine.instructions.get(address)?.line;
       if (line) lines.set(line, "recent");
     }
-    const last = machine.snap?.last?.line,
-      next = project.current;
+    const last = machine.tracing ? machine.snap?.last?.line : undefined,
+      next = machine.tracing ? project.current : undefined;
     if (last) lines.set(last, "last");
     if (next) lines.set(next, "next");
     steps.set(

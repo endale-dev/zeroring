@@ -6,49 +6,50 @@ import {
   Files as FilesIcon,
   Plus,
   X,
-  Cpu,
-  CircleCheck,
-  CirclePause,
-  CirclePlay,
-  CircleAlert,
   Settings,
   BookOpen,
   LibraryBig,
-  ChevronDown,
 } from "lucide-vue-next";
 import { hex } from "../engine/types";
+import { useShortcuts } from "./shortcuts";
 const project = useProject(),
   m = useMachine(),
-  ui = useLayout(),
-  o = ui.options;
-import { useShortcuts } from "./shortcuts";
+  ui = useLayout();
 useShortcuts();
 onMounted(() => m.assemble());
 onBeforeUnmount(() => m.stop());
 </script>
 <template>
   <Workspace>
-    <template #tools
-      ><button @click="ui.toggle('Files')">File <ChevronDown /></button
-      ><button @click="ui.toggle('Examples')">Examples <ChevronDown /></button
-      ><Controls
-    /></template>
-    <template #rail
-      ><button
+    <template #tools>
+      <div class="menus flex items-center">
+        <button @click="ui.toggle('Files')">File</button>
+        <button title="Examples" @click="ui.toggle('Examples')">
+          Examples
+        </button>
+        <button title="Instruction reference" @click="ui.toggle('Reference')">
+          Reference
+        </button>
+      </div>
+      <Controls />
+    </template>
+    <template #rail>
+      <button
         title="Files"
         :class="{ active: ui.side === 'Files' }"
         @click="ui.toggle('Files')"
       >
-        <FilesIcon /></button
-      ><button
-        title="Examples"
+        <FilesIcon />
+      </button>
+      <button
+        aria-label="Browse examples"
         :class="{ active: ui.side === 'Examples' }"
         @click="ui.toggle('Examples')"
       >
         <LibraryBig />
       </button>
       <button
-        title="Instruction reference"
+        aria-label="Open reference"
         :class="{ active: ui.side === 'Reference' }"
         @click="ui.toggle('Reference')"
       >
@@ -56,12 +57,13 @@ onBeforeUnmount(() => m.stop());
       </button>
       <button
         title="Settings"
-        :class="{ active: ui.side === 'Settings' }"
         class="mt-auto"
+        :class="{ active: ui.side === 'Settings' }"
         @click="ui.toggle('Settings')"
       >
-        <Settings /></button
-    ></template>
+        <Settings />
+      </button>
+    </template>
     <template #drawer
       ><Preferences v-if="ui.side === 'Settings'" /><Files
         v-else-if="ui.side === 'Files'" /><Library v-else
@@ -74,8 +76,8 @@ onBeforeUnmount(() => m.stop());
         :class="{ selected: f.id === project.active }"
         @click="project.select(f.id)"
       >
-        <FileCode2 />{{ f.name }}
-        <X
+        <FileCode2 />{{ f.name
+        }}<X
           v-if="project.files.length > 1"
           :size="13"
           aria-label="Close tab"
@@ -83,25 +85,21 @@ onBeforeUnmount(() => m.stop());
         />
       </button>
       <button title="New file" @click="project.create()"><Plus /></button>
-      <div v-if="m.snap" class="step-key flex items-center ml-auto">
-        <span
-          v-if="m.recent.size"
-          class="earlier"
-          title="Earlier instructions on the executed path"
-          >· Recent</span
-        >
+      <div
+        v-if="m.tracing && m.snap"
+        class="step-key flex items-center ml-auto"
+      >
         <span
           v-if="m.snap.last"
           class="changed"
           :title="m.snap.last.mnemonic + ' ' + m.snap.last.operands"
-          >✓ Last {{ m.snap.last.line ?? hex(m.snap.last.address) }}</span
+          >Last {{ m.snap.last.line ?? hex(m.snap.last.address) }}</span
         >
         <span
           v-if="m.current"
           class="accent"
           :title="m.current.mnemonic + ' ' + m.current.operands"
-          >▶
-          {{
+          >{{
             m.status === "Waiting"
               ? "Waiting"
               : m.status === "Error"
@@ -117,51 +115,82 @@ onBeforeUnmount(() => m.stop());
     <template #bottom><Output /></template>
     <template #status>
       <span
-        class="accent flex items-center gap-2"
+        class="state"
         :class="{
           error: m.status === 'Error',
           changed: m.status === 'Paused' || m.status === 'Breakpoint',
+          accent: m.running || m.status === 'Ready',
         }"
-        ><CirclePause
-          v-if="m.status === 'Paused' || m.status === 'Breakpoint'"
-        /><CirclePlay v-else-if="m.running" /><CircleAlert
-          v-else-if="m.status === 'Error'"
-        /><CircleCheck v-else />{{ m.status }}</span
+        >{{ m.status
+        }}<template v-if="m.running && m.auto">
+          · {{ ui.options.speed }} / s</template
+        ></span
       >
-      <span class="flex items-center gap-2"><Cpu />x86-64</span>
-      <span class="mono">RIP {{ m.snap ? hex(m.snap.regs.RIP, 8) : "—" }}</span>
-      <span>Line {{ project.current ?? "—" }}</span>
-      <span>{{ m.snap?.count ?? 0 }} instructions</span>
-      <span v-if="m.program"
-        >{{
-          m.program.regions.reduce((sum, r) => sum + r.mapped, 0) / 1024
-        }}
-        KiB mapped</span
+      <span v-if="m.snap" class="mono">RIP {{ hex(m.snap.regs.RIP, 8) }}</span>
+      <span v-if="m.tracing && project.current"
+        >Line {{ project.current }}</span
       >
-      <span class="ml-auto"
+      <span
+        v-if="m.snap"
+        :title="
+          m.program
+            ? m.program.regions.reduce((sum, r) => sum + r.mapped, 0) / 1024 +
+              ' KiB mapped'
+            : ''
+        "
+        >{{ m.snap.count }}
+        {{ m.snap.count === 1 ? "instruction" : "instructions" }}</span
+      >
+      <span class="ml-auto desktop-info"
         >Ln {{ project.line }}, Col {{ project.column }}</span
-      ><span>NASM</span><span>{{ o.format }}</span>
+      >
+      <span class="desktop-info">NASM</span>
+      <select
+        class="desktop-info"
+        aria-label="Architecture"
+        title="Educational Linux environment"
+      >
+        <option>Linux x86-64</option>
+      </select>
     </template>
   </Workspace>
 </template>
 <style>
 .step-key {
   font: 12px var(--code);
-  gap: 16px;
+  gap: 14px;
   padding: 0 10px;
   white-space: nowrap;
 }
-.step-key .earlier {
-  color: var(--blue);
+.state {
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.state:before {
+  content: "";
+  height: 6px;
+  width: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+main footer select {
+  background: none;
+  border: none;
+  min-height: 21px;
+  padding: 0;
+  color: inherit;
+  appearance: none;
+}
+main footer select option {
+  background: var(--panel);
 }
 @media (max-width: 900px) {
   .step-key {
     gap: 8px;
     font-size: 11px;
     padding: 0 4px;
-  }
-  .step-key .earlier {
-    display: none;
   }
 }
 </style>

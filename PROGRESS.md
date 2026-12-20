@@ -21,6 +21,8 @@ Work in order through the numbered milestones below. The first unchecked item is
 
 - [x] 17. Pause, continue and color the executed path. F5 toggles execution. Default speed is 1/s unless saved. Verified live speed changes, paused CPU state, single steps, source and disassembly highlights and reset. Passed type checks, lint, static build, 2 unit tests, 4 UI tests and 6 targeted worker tests.
 
+- [x] 18. Full-speed Run and Continue, Run to cursor, opt-in Auto-step and simplified panels. F5 ignores saved study speeds. Chrome verified pausing a full-speed loop, continuing to a new breakpoint, F4 inside a call, timed steps and the phone layout. Passed type checks, lint, static build verification, 2 unit tests, 46 engine tests and 6 UI tests.
+
 ## Remaining release work and known limits
 
 - The application runs in the browser and can be previewed locally. No hosted service was provisioned. Public release still needs the owner's license decision and a complete source distribution. Review [dependencies](docs/dependencies.md).

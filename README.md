@@ -9,16 +9,18 @@ Use Node 22.17+ and npm. From the repository root run `npm ci`, then `npm run de
 The starter program assembles automatically. Press **F11** to step through the four argument loads. At the first syscall RAX is 1, RDI is 1, RSI points at the message and RDX is 17. Look up `message` in Memory to see its UTF-8 bytes. Return to Terminal and step the syscall. **F5** continues through exit.
 
 - Open Examples to create editable copies. Choose **Reading terminal input** and run it to echo a line. Send EOF with Ctrl+D.
-- **F5** or the main toolbar button switches between Run, Pause and Continue. Pause preserves the CPU and memory. While paused, use **F11** to take one step or **F10** to step over a call. Continue resumes from the highlighted instruction. Stop discards the session.
-- New sessions default to one instruction per second unless a speed is already saved. Switch speed while running, or use **Max** for longer programs. The time limit includes delays between instructions.
-- In the editor and disassembly, **mint ▶** marks the next instruction, **amber ✓** the one just completed, and **blue** the previous three steps. When a loop revisits a line, the next instruction takes priority. The line numbers above the editor and the History tab help track repeated steps.
+- **F5** runs at full speed until a breakpoint, input request, exit, error or execution limit. Press F5 during a run to pause. Press it again to continue with the same registers and memory. **Shift+F5** stops the session.
+- **F4** runs to the instruction on the cursor line once. **F9** toggles a persistent breakpoint. **Step (F11)** executes one instruction. **Next (F10)** steps over a call.
+- For timed stepping, open the arrow beside **Run** and choose a speed under **Auto-step**. Choose another speed there to change it while running. The time limit includes delays. After a pause, F5 resumes at full speed.
+- When paused or auto-stepping in the editor and disassembly, **mint ▶** marks the next instruction, **amber ✓** the one just completed, and **blue** the previous three steps. When a loop revisits a line, the next instruction takes priority. The line numbers above the editor and the History tab help track repeated steps.
 - Click the editor gutter or a disassembly circle to stop before an instruction. Select Details for the last step’s before-and-after values. Register arrows expose slices. Double-click values or writable memory bytes while paused to edit.
-- Drag panel borders to resize. Double-click a divider to restore its default size. The toolbar restores hidden panels. Use the CPU and Output switches on narrow screens.
+- Drag panel borders to resize. Double-click a divider to restore its default size. The toolbar restores hidden panels. Settings can restore the desktop activity bar. Use the CPU and Output switches on narrow screens.
 - File saves stay with this browser origin. Export .asm files before clearing site data. Each tab assembles independently.
 
 | Shortcut | Action |
 |---|---|
 | Ctrl+Enter | Reassemble and run |
+| F4 | Run to cursor |
 | F5 / Shift+F5 | Run, pause or continue / stop |
 | F10 / F11 | Step over / into |
 | F9 | Toggle source breakpoint |
