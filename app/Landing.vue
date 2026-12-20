@@ -136,6 +136,12 @@ import { cpus, repo } from "./cpus";
 </template>
 <style scoped>
 .landing {
+  --violet: #c2acf4;
+}
+.landing.light {
+  --violet: #7850af;
+}
+.landing {
   overflow: auto;
   background: var(--base);
 }
@@ -150,7 +156,7 @@ import { cpus, repo } from "./cpus";
   justify-content: center;
 }
 .landing section {
-  width: min(800px, 92%);
+  width: min(1140px, 93%);
   margin: auto;
   padding: 46px 0 60px;
 }
@@ -175,8 +181,8 @@ h1 {
 }
 .cpu-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
 }
 .cpu-grid a {
   border: 1px solid var(--edge);
@@ -199,10 +205,10 @@ h1 {
 }
 .board svg {
   width: 100%;
-  height: 158px;
+  height: 135px;
 }
 .description {
-  padding: 22px 26px 25px;
+  padding: 20px 20px 23px;
 }
 h2 {
   display: flex;
@@ -229,19 +235,46 @@ pre span {
 .note {
   margin-top: 21px;
 }
+@media (max-width: 1020px) {
+  .cpu-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .landing section {
+    max-width: 780px;
+  }
+  .board svg {
+    height: 100px;
+  }
+}
 @media (max-width: 640px) {
   .cpu-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
   .landing section {
     padding: 25px 0;
   }
   .board svg {
-    height: 100px;
+    height: 78px;
   }
   .description {
-    padding: 14px 20px;
+    padding: 14px 10px;
+  }
+  .landing header {
+    gap: 10px;
+  }
+  .description pre {
+    display: none;
+  }
+  .description p {
+    font-size: 11px;
+    margin: 4px 0 0;
+  }
+  h2 {
+    font-size: 18px;
+  }
+  .intro {
+    font-size: 14px;
   }
   h1 {
     margin-bottom: 18px;

@@ -41,7 +41,8 @@ export interface ExecutionSnapshot<R = RegisterState> {
 }
 export type Command = "run" | "step" | "over";
 export type WorkerMessage =
-  | { type: "assemble"; source: string }
+  | { type: "assemble"; source: string; arm?: "arm" | "arm64" }
+  | { type: "arm-register"; name: string; value: bigint }
   | { type: Command; limits: Limits; breaks: number[]; until?: number }
   | { type: "reset" | "pause" }
   | { type: "speed"; speed: number }

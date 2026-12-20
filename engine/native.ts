@@ -7,6 +7,8 @@ export interface Nasm {
   callMain(args: string[]): number;
 }
 interface Cpu {
+  reg_read_i32(id: number): number;
+  reg_write_i32(id: number, value: number): void;
   reg_read_i64(id: number): bigint;
   reg_write_i64(id: number, value: bigint): void;
   mem_map(address: number, size: number, permissions: number): void;
@@ -18,11 +20,19 @@ interface Cpu {
 export interface Unicorn {
   Unicorn: new (arch: number, mode: number) => Cpu;
   ARCH_X86: number;
+  ARCH_ARM: number;
+  ARCH_ARM64: number;
+  MODE_ARM: number;
   MODE_64: number;
   [key: `X86_REG_${string}`]: number;
+  [key: `ARM_REG_${string}`]: number;
+  [key: `ARM64_REG_${string}`]: number;
 }
 export interface Capstone {
   ARCH_X86: number;
+  ARCH_ARM: number;
+  ARCH_ARM64: number;
+  MODE_ARM: number;
   MODE_64: number;
   Capstone: new (
     arch: number,
@@ -42,7 +52,13 @@ export interface Capstone {
   };
 }
 export async function load<T>(
-  name: "unicorn" | "capstone" | "nasm",
+  name:
+    | "keystone"
+    | "unicorn_arm"
+    | "unicorn_aarch64"
+    | "unicorn"
+    | "capstone"
+    | "nasm",
   printErr?: (s: string) => void,
 ): Promise<T> {
   const url = "/runtime/" + name + ".js";

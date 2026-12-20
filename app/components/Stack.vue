@@ -1,8 +1,14 @@
 <script setup lang="ts">
-import { sp, fp } from "../target";
+import { sp, fp, bits } from "../target";
 import { hex } from "../../engine/types";
 const m = useMachine(),
   ui = useLayout();
+const width = bits / 8;
+function word(view: DataView, offset: number) {
+  return bits === 32
+    ? BigInt(view.getUint32(offset, true))
+    : view.getBigUint64(offset, true);
+}
 const rows = computed(() => {
   const s = m.snap,
     old = m.prior;
@@ -12,15 +18,15 @@ const rows = computed(() => {
     s.stack.byteOffset,
     s.stack.byteLength,
   );
-  return Array.from({ length: s.stack.length / 8 }, (_, i) => {
-    const address = s.stackBase + i * 8,
-      value = view.getBigUint64(i * 8, true);
+  return Array.from({ length: s.stack.length / width }, (_, i) => {
+    const address = s.stackBase + i * width,
+      value = word(view, i * width);
     const offset = old ? address - old.stackBase : -1;
     const changed =
       old &&
       offset >= 0 &&
-      offset <= old.stack.length - 8 &&
-      new DataView(old.stack.buffer).getBigUint64(offset, true) !== value;
+      offset <= old.stack.length - width &&
+      word(new DataView(old.stack.buffer), offset) !== value;
     const call = s.last;
     const returnedTo =
       call?.mnemonic === "call" &&
@@ -45,7 +51,8 @@ watch(
 <template>
   <div class="scroll stack mono">
     <div class="bar sticky top-0 muted">
-      ↑ Grows toward lower addresses · Address / Qword / Signed / Unsigned
+      ↑ Grows toward lower addresses · Address /
+      {{ bits === 32 ? "Dword" : "Qword" }} / Signed / Unsigned
     </div>
     <div
       v-for="r in rows"
@@ -62,9 +69,9 @@ watch(
       >
       <button @click="show(r.address)">{{ hex(r.address, 8) }}</button>
       <button title="Follow value" @click="show(Number(r.value))">
-        {{ hex(r.value, 16) }}
+        {{ hex(r.value, bits / 4) }}
       </button>
-      <span>{{ BigInt.asIntN(64, r.value) }}</span><span>{{ r.value }}</span
+      <span>{{ BigInt.asIntN(bits, r.value) }}</span><span>{{ r.value }}</span
       ><span v-if="r.returnedTo" class="accent">Return address</span>
     </div>
   </div>

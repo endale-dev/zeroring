@@ -6,6 +6,24 @@ const groups = [
   {
     title: "Assembly and execution",
     links: [
+      [
+        "Keystone",
+        "https://www.keystone-engine.org/",
+        "ARM32 and ARM64 assembler",
+        "GPL-2.0",
+      ],
+      [
+        "LLVM",
+        "https://llvm.org/",
+        "Assembler components bundled with Keystone",
+        "Illinois / NCSA",
+      ],
+      [
+        "Keystone.js",
+        "https://github.com/AlexAltea/keystone.js",
+        "Keystone WebAssembly port",
+        "GPL-2.0",
+      ],
       ["NASM", "https://www.nasm.us/", "x86-64 assembler", "BSD-2-Clause"],
       [
         "WorkbenchNP2",

@@ -1,8 +1,9 @@
 <script setup lang="ts">
+import { armExamples } from "../../examples/arm";
 import { rvExamples } from "../../examples/riscv";
 import { examples as x86Examples } from "../../examples/library";
-import { guide, rv } from "../target";
-const examples = rv ? rvExamples : x86Examples;
+import { guide, rv, arm } from "../target";
+const examples = arm ? armExamples(arm) : rv ? rvExamples : x86Examples;
 const ui = useLayout(),
   p = useProject(),
   query = ref(""),

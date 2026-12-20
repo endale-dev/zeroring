@@ -1,4 +1,4 @@
-import { rv, pc } from "../target";
+import { rv, pc, arm } from "../target";
 import { defineStore } from "pinia";
 import type {
   Command,
@@ -156,7 +156,7 @@ export const useMachine = defineStore("machine", () => {
         execute(mode);
       }
     };
-    send({ type: "assemble", source: p.file.source });
+    send({ type: "assemble", arm, source: p.file.source });
   }
   const breaks = computed(() => [
     ...points.value,

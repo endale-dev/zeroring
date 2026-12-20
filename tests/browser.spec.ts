@@ -303,6 +303,14 @@ test("CPU picker and switching preserve independent source and breakpoints", asy
     "href",
     "/riscv",
   );
+  await expect(page.getByRole("link", { name: /ARM32/ })).toHaveAttribute(
+    "href",
+    "/arm",
+  );
+  await expect(page.getByRole("link", { name: /ARM64/ })).toHaveAttribute(
+    "href",
+    "/arm64",
+  );
   await page.screenshot({ path: ".research/landing.png" });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.screenshot({ path: ".research/landing-phone.png" });
@@ -436,7 +444,7 @@ test("static search metadata, credits and production-only Tag Manager", async ({
   expect(home).toContain('href="/x86_64"');
   expect(home).toContain("application/ld+json");
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const path of ["/", "/credits", "/x86_64", "/riscv"]) {
+  for (const path of ["/", "/credits", "/x86_64", "/riscv", "/arm", "/arm64"]) {
     const html = await (await request.get(path)).text();
     expect(html).toContain(
       'rel="canonical" href="https://zeroring.dev' + path + '"',
@@ -474,3 +482,83 @@ test("static search metadata, credits and production-only Tag Manager", async ({
     id ? ["https://www.googletagmanager.com/gtm.js?id=" + id] : [],
   );
 });
+
+for (const [path, reg, expected] of [
+  ["/arm", "R0", "0x0000002A"],
+  ["/arm64", "X0", "0x000000000000002A"],
+] as const) {
+  test(
+    path + " assembles, writes stdout, steps over a call and reads stdin",
+    async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto(path);
+      const footer = page.locator("footer");
+      await expect(footer).toContainText("Ready", { timeout: 20000 });
+      await expect(page.getByLabel("Switch CPU")).toHaveValue(path);
+      await page.keyboard.press("F11");
+      await expect(footer).toContainText("Paused");
+      await expect(page.locator(".instruction")).toContainText("mov");
+      await page.keyboard.press("F5");
+      await expect(footer).toContainText("Exited");
+      await expect(page.locator(".xterm-rows")).toContainText("Hello, ARM!");
+      async function example(name: string, key = "F5") {
+        await page.getByTitle("Examples", { exact: true }).click();
+        await page.getByRole("button", { name: new RegExp(name) }).click();
+        await page.keyboard.press(key);
+      }
+      const r = page.locator('[data-reg="' + reg + '"]');
+      await example("Add two numbers");
+      await expect(r).toContainText(expected);
+      await example("Sum a loop");
+      await expect(r).toContainText("0037");
+      await page.getByRole("button", { name: "Flags", exact: true }).click();
+      await expect(page.locator(".flag")).toHaveCount(4);
+      await expect(page.locator(".flag").nth(1).locator("strong")).toHaveText(
+        "1",
+      );
+      await page
+        .getByRole("button", { name: "Registers", exact: true })
+        .click();
+      await example("Function call", "F11");
+      await expect(footer).toContainText("Paused");
+      await page.keyboard.press("F10");
+      await expect(footer).toContainText("Line 3");
+      await expect(r).toContainText(expected);
+      await page
+        .getByRole("button", { name: "Disassembly", exact: true })
+        .click();
+      await expect(page.locator(".decoded").nth(1)).toContainText("bl");
+      await page.screenshot({ path: ".research" + path + ".png" });
+      await example("Read terminal input");
+      await page.locator("#stdin").fill("ZeroRing", { timeout: 9000 });
+      await page.locator("#stdin").press("Enter");
+      await expect(page.locator(".xterm-rows")).toContainText("ZeroRing");
+      await expect(footer).toContainText("Exited");
+      const prefix = path === "/arm" ? "r" : "x";
+      const lines = page.locator(".view-line");
+      await lines.first().click();
+      await page.keyboard.press("Control+a");
+      await page.keyboard.insertText(
+        [
+          "adr " + prefix + "1, msg",
+          "mov " + prefix + "2, #6",
+          "mov " + prefix + "0, #1",
+          path === "/arm" ? "mov r7, #4" : "mov x8, #64",
+          "svc #0",
+          'msg: .ascii "a@;//b" // preserve punctuation',
+        ].join("\n"),
+      );
+      await lines.nth(4).click();
+      await page.keyboard.press("F9");
+      await page.keyboard.press("F5");
+      await expect(footer).toContainText("Breakpoint");
+      await expect(footer).toContainText("Line 5");
+      await page.keyboard.press("F5");
+      await expect(footer).toContainText("Exited");
+      await page.getByRole("button", { name: "Terminal", exact: true }).click();
+      await expect(page.locator(".xterm-rows")).toContainText("a@;//b");
+      expect(errors).toEqual([]);
+    },
+  );
+}

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { hex, names, octet } from "../../engine/types";
-import { guide, rv, rvNames, pc } from "../target";
+import { guide, rv, rvNames, pc, arm, armRegs } from "../target";
 const tabs = rv ? ["Registers", "Details"] : ["Registers", "Flags", "Details"];
 const ui = useLayout(),
   m = useMachine();
@@ -15,7 +15,7 @@ const changes = computed(() => {
   const s = m.snap,
     before = s?.previous;
   if (!s || !before) return [];
-  return (rv ? [pc, ...rvNames] : names)
+  return (arm ? armRegs : rv ? [pc, ...rvNames] : names)
     .filter((n) => before[n] !== s.regs[n])
     .map((name) => ({
       name,
@@ -49,7 +49,7 @@ const results = computed(() => changes.value.filter((c) => c.name !== pc));
       </option>
     </select>
   </div>
-  <RvRegisters v-if="rv && ui.upper === 'Registers'" /><Registers
+  <RiscRegisters v-if="(arm || rv) && ui.upper === 'Registers'" /><Registers
     v-else-if="ui.upper === 'Registers'"
   />
   <Flags v-else-if="ui.upper === 'Flags'" />

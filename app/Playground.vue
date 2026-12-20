@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { rv, pc } from "./target";
+import { rv, pc, arm } from "./target";
 import {
   FileCode2,
   Files as FilesIcon,
@@ -163,7 +163,13 @@ onBeforeUnmount(() => m.stop());
         >Ln {{ project.line }}, Col {{ project.column }}</span
       >
       <span class="desktop-info">{{
-        rv ? "RARS · RV64" : "NASM · Linux x86-64"
+        arm
+          ? arm === "arm"
+            ? "Keystone · A32"
+            : "Keystone · AArch64"
+          : rv
+            ? "RARS · RV64"
+            : "NASM · Linux x86-64"
       }}</span>
     </template>
   </Workspace>

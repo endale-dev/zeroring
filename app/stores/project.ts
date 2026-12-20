@@ -1,24 +1,31 @@
-import { rv } from "../target";
+import { armExamples } from "../../examples/arm";
+import { rv, arm } from "../target";
 import { rvHello } from "../../examples/riscv";
 import { defineStore } from "pinia";
 import { hello } from "../../examples/hello";
 import type { Diagnostic } from "../../engine/types";
 export const useProject = defineStore("project", () => {
-  const blank = rv
-    ? ".text\n.globl main\nmain:\n    nop\n"
-    : "BITS 64\ndefault rel\n\nsection .text\n    global _start\n\n_start:\n    nop\n";
+  const blank = arm
+    ? ".text\n_start:\n    nop\n"
+    : rv
+      ? ".text\n.globl main\nmain:\n    nop\n"
+      : "BITS 64\ndefault rel\n\nsection .text\n    global _start\n\n_start:\n    nop\n";
   const files = ref([
     {
       id: "main",
       name: "main.asm",
-      source: rv ? rvHello : hello,
+      source: arm ? armExamples(arm)[0]!.source : rv ? rvHello : hello,
       lines: [] as number[],
     },
   ]);
   const active = ref("main");
   const ui = useLayout();
   const opened = ref(["main"]);
-  const key = rv ? "zr.projects.riscv.v1" : "zr.projects.v1";
+  const key = arm
+    ? "zr.projects." + arm + ".v1"
+    : rv
+      ? "zr.projects.riscv.v1"
+      : "zr.projects.v1";
   try {
     const data = JSON.parse(localStorage.getItem(key) || "null");
     if (

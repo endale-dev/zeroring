@@ -51,9 +51,9 @@ export interface Assembler {
 export interface Disassembler {
   decode(bytes: Uint8Array, address: number): Instruction[];
 }
-export interface Emulator {
-  read(name: Register): bigint;
-  write(name: Register, value: bigint): void;
+export interface Emulator<R extends string = Register> {
+  read(name: R): bigint;
+  write(name: R, value: bigint): void;
   memory(address: number, size: number): Uint8Array;
   patch(address: number, data: Uint8Array): void;
   step(): void;

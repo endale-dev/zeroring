@@ -1,3 +1,5 @@
+import { armEmulator, assembleArm } from "./arm";
+import { armNames, type ArmMode } from "./armRegisters";
 import { assembler } from "./assembler";
 import { emulator, registers } from "./emulator";
 import { disassembler } from "./disassembler";
@@ -10,19 +12,26 @@ import {
   type Emulator,
   type Instruction,
   type Diagnostic,
-  type RegisterState,
 } from "./types";
 import type { Status, Response, WorkerMessage, Limits } from "./protocol";
 
 import { LinuxIO } from "./syscalls";
 let io = new LinuxIO();
-const send = (data: Response) => postMessage(data);
-let program: Program, cpu: Emulator, uc: Unicorn;
+const send = (data: Response<Record<string, bigint>>) => postMessage(data);
+let program: Program, cpu: Emulator<string>, uc: Unicorn;
+let arm: ArmMode | undefined,
+  pc = "RIP",
+  sp = "RSP";
+function snapshotRegisters(): Record<string, bigint> {
+  return arm
+    ? Object.fromEntries(armNames(arm).map((n) => [n, cpu.read(n)]))
+    : registers(cpu);
+}
 let status: Status = "Idle",
   count = 0,
   exit: number | undefined;
 let index: Map<number, Instruction>,
-  previous: RegisterState | undefined,
+  previous: Record<string, bigint> | undefined,
   last: Instruction | undefined;
 let diagnostics: Diagnostic[] = [],
   history: number[] = [],
@@ -41,10 +50,10 @@ let breaks = new Set<number>(),
   address = base;
 
 function publish(initial = false) {
-  const regs = registers(cpu);
+  const regs = snapshotRegisters();
   const stackBase = Math.max(
     stackTop - 65536,
-    Math.min(stackTop - 256, Number(regs.RSP) - 64),
+    Math.min(stackTop - 256, Number(regs[sp]) - 64),
   );
   const region = regionFor(program.regions, address);
   const memory = region
@@ -78,7 +87,7 @@ function publish(initial = false) {
 function reset() {
   clearTimeout(timer);
   cpu?.close();
-  cpu = emulator(uc, program);
+  cpu = arm ? armEmulator(uc, program, arm) : emulator(uc, program);
   index = new Map(program.instructions.map((i) => [i.address, i]));
   diagnostics = program.warnings;
   count = 0;
@@ -92,12 +101,12 @@ function reset() {
   publish(true);
 }
 function current() {
-  return index.get(Number(cpu.read("RIP")));
+  return index.get(Number(cpu.read(pc)));
 }
 function execute(i: Instruction) {
-  previous = registers(cpu);
-  if (i.mnemonic === "syscall") {
-    const result = io.invoke(cpu, program, output, i.bytes.length);
+  previous = snapshotRegisters();
+  if (arm ? i.mnemonic === "svc" : i.mnemonic === "syscall") {
+    const result = io.invoke(cpu, program, output, i.bytes.length, arm);
     if (result.waiting) {
       status = "Waiting";
       return;
@@ -111,7 +120,7 @@ function execute(i: Instruction) {
     // Unicorn's count hook can stop between iterations of a REP string instruction.
     if (/^rep\w*\s/.test(i.mnemonic)) {
       let iterations = 1;
-      while (cpu.read("RIP") === BigInt(i.address)) {
+      while (cpu.read(pc) === BigInt(i.address)) {
         if (
           ++iterations > 65537 ||
           performance.now() - started > limits.maxTime
@@ -133,11 +142,11 @@ function explain(error: unknown) {
     return "Division fault. Check for a zero divisor or a quotient too large for the destination.";
   if (
     (op === "push" || op === "call") &&
-    cpu.read("RSP") <= BigInt(stackTop - 65536)
+    cpu.read(sp) <= BigInt(stackTop - 65536)
   )
     return "Stack overflow. The stack has a 64 KiB limit.";
   if (/INSN_INVALID|invalid instruction/i.test(text))
-    return "Illegal or unsupported instruction at RIP.";
+    return "Illegal or unsupported instruction at " + pc + ".";
   if (/UNMAPPED|PROT/.test(text))
     return (
       "Invalid memory access. Check the pointer and region permissions. " +
@@ -150,7 +159,7 @@ function batch() {
   try {
     while (status === "Running") {
       const now = performance.now();
-      const ip = Number(cpu.read("RIP"));
+      const ip = Number(cpu.read(pc));
       if (ip === base + program.regions[0]!.size) {
         status = "Exited";
         break;
@@ -161,7 +170,7 @@ function batch() {
       }
       if (
         target === ip &&
-        (returnStack === undefined || returnStack === cpu.read("RSP"))
+        (returnStack === undefined || returnStack === cpu.read(sp))
       ) {
         status = "Paused";
         break;
@@ -180,7 +189,7 @@ function batch() {
       execute(i);
       if (single && status === "Running") {
         status =
-          cpu.read("RIP") === BigInt(base + program.regions[0]!.size)
+          cpu.read(pc) === BigInt(base + program.regions[0]!.size)
             ? "Exited"
             : "Paused";
         break;
@@ -208,12 +217,19 @@ function batch() {
 async function receive(m: WorkerMessage) {
   switch (m.type) {
     case "assemble": {
+      arm = m.arm;
+      pc = arm ? "PC" : "RIP";
+      sp = arm ? "SP" : "RSP";
       const [u, cs] = await Promise.all([
-        load<Unicorn>("unicorn"),
+        load<Unicorn>(
+          arm === "arm64" ? "unicorn_aarch64" : arm ? "unicorn_arm" : "unicorn",
+        ),
         load<Capstone>("capstone"),
       ]);
       uc = u;
-      program = await assembler(disassembler(cs)).assemble(m.source);
+      program = arm
+        ? await assembleArm(m.source, arm, cs)
+        : await assembler(disassembler(cs)).assemble(m.source);
       reset();
       break;
     }
@@ -268,9 +284,15 @@ async function receive(m: WorkerMessage) {
       breaks = new Set(m.breaks);
       target = m.type === "run" ? m.until : undefined;
       returnStack = undefined;
-      if (m.type === "over" && i?.mnemonic === "call") {
+      if (
+        m.type === "over" &&
+        i &&
+        (arm
+          ? ["bl", "blr", "blx"].includes(i.mnemonic)
+          : i.mnemonic === "call")
+      ) {
         target = i.address + i.bytes.length;
-        returnStack = cpu.read("RSP");
+        returnStack = cpu.read(sp);
       }
       single = m.type !== "run" && !target;
       skip = status === "Breakpoint" || m.type !== "run";
@@ -280,6 +302,13 @@ async function receive(m: WorkerMessage) {
       batch();
       break;
     }
+    case "arm-register":
+      if (!arm || !armNames(arm).includes(m.name)) break;
+      if (status !== "Running") {
+        cpu.write(m.name, m.value);
+        publish();
+      }
+      break;
     case "register":
       if (status !== "Running") {
         cpu.write(m.name, m.value);

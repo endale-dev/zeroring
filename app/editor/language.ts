@@ -1,11 +1,12 @@
 import type * as Monaco from "monaco-editor/esm/vs/editor/editor.api.js";
-import { guide, rv, rvNames, language } from "../target";
+import { guide, rv, rvNames, language, arm, armRegs } from "../target";
 import { names } from "../../engine/types";
-export const instructions = rv
-  ? Object.keys(guide)
-  : "mov lea movzx movsx add sub mul imul div idiv inc dec cmp test jmp je jne jg jl ja jb push pop call ret xor and or not neg shl shr sar nop syscall jge jle jbe jae jz jnz movsxd cqo cdq xchg rep movsb loop".split(
-      " ",
-    );
+export const instructions =
+  arm || rv
+    ? Object.keys(guide)
+    : "mov lea movzx movsx add sub mul imul div idiv inc dec cmp test jmp je jne jg jl ja jb push pop call ret xor and or not neg shl shr sar nop syscall jge jle jbe jae jz jnz movsxd cqo cdq xchg rep movsb loop".split(
+        " ",
+      );
 export function setup(m: typeof Monaco) {
   m.languages.register({ id: language, extensions: [".asm"] });
   m.languages.registerHoverProvider(language, {
@@ -23,32 +24,43 @@ export function setup(m: typeof Monaco) {
         };
     },
   });
-  const registers = rv
+  const registers = arm
     ? [
-        ...rvNames.map((n) => n.toLowerCase()),
+        ...armRegs.map((n) => n.toLowerCase()),
+        "lr",
         "fp",
-        ...rvNames.map((_, i) => "x" + i),
+        "xzr",
+        "wzr",
+        ...Array.from({ length: 31 }, (_, i) => "w" + i),
       ]
-    : [
-        ...names.map((n) => n.toLowerCase()),
-        ..."eax ebx ecx edx edi esi esp ebp ax bx cx dx ah bh ch dh al bl cl dl si di sp bp sil dil bpl spl".split(
-          " ",
-        ),
-      ];
+    : rv
+      ? [
+          ...rvNames.map((n) => n.toLowerCase()),
+          "fp",
+          ...rvNames.map((_, i) => "x" + i),
+        ]
+      : [
+          ...names.map((n) => n.toLowerCase()),
+          ..."eax ebx ecx edx edi esi esp ebp ax bx cx dx ah bh ch dh al bl cl dl si di sp bp sil dil bpl spl".split(
+            " ",
+          ),
+        ];
   m.languages.setMonarchTokensProvider(language, {
     ignoreCase: true,
     keywords: instructions,
     registers,
-    directives: rv
-      ? ".text .data .globl .global .word .dword .byte .ascii .asciz .string .align .space .eqv .half .macro .end_macro".split(
-          " ",
-        )
-      : "bits section segment default global rel db dw dd dq resb resw resd resq equ byte word dword qword times org align".split(
-          " ",
-        ),
+    directives: arm
+      ? ".text .global .globl .ascii .asciz .byte .word .short .long".split(" ")
+      : rv
+        ? ".text .data .globl .global .word .dword .byte .ascii .asciz .string .align .space .eqv .half .macro .end_macro".split(
+            " ",
+          )
+        : "bits section segment default global rel db dw dd dq resb resw resd resq equ byte word dword qword times org align".split(
+            " ",
+          ),
     tokenizer: {
       root: [
-        [rv ? /#.*/ : /;.*/, "comment"],
+        [arm ? /(@|\/\/|;).*/ : rv ? /#.*/ : /;.*/, "comment"],
         [/%\w+/, "directive"],
         [/[\w.$]+(?=:)/, "label"],
         [/"[^"]*"|'[^']*'|`[^`]*`/, "string"],
@@ -70,7 +82,7 @@ export function setup(m: typeof Monaco) {
     },
   });
   m.languages.setLanguageConfiguration(language, {
-    comments: { lineComment: rv ? "#" : ";" },
+    comments: { lineComment: arm ? "//" : rv ? "#" : ";" },
     brackets: [
       ["[", "]"],
       ["(", ")"],

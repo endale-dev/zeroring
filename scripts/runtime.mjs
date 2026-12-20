@@ -2,6 +2,21 @@ import { readFileSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
 const out = "public/runtime/";
 mkdirSync(out, { recursive: true });
 for (const [name, path, factory] of [
+  [
+    "keystone",
+    "node_modules/@alexaltea/keystone-js/dist/keystone.js",
+    "MKeystone",
+  ],
+  [
+    "unicorn_arm",
+    "node_modules/@alexaltea/unicorn-js/dist/unicorn_arm.js",
+    "MUnicorn",
+  ],
+  [
+    "unicorn_aarch64",
+    "node_modules/@alexaltea/unicorn-js/dist/unicorn_aarch64.js",
+    "MUnicorn",
+  ],
   ["nasm", "public/nasm/nasm.js", "createNasm"],
   [
     "unicorn",
@@ -19,7 +34,7 @@ for (const [name, path, factory] of [
     out + name + ".js",
     readFileSync(path, "utf8") + "\nexport default " + factory + ";\n",
   );
-  if (name !== "nasm")
+  if (name !== "nasm" && !name.startsWith("unicorn_"))
     copyFileSync(
       "node_modules/@alexaltea/" + name + "-js/LICENSE",
       out + name + "-LICENSE.txt",
@@ -28,6 +43,10 @@ for (const [name, path, factory] of [
 copyFileSync(
   "node_modules/@alexaltea/capstone-js/dist/capstone.wasm",
   out + "capstone.wasm",
+);
+copyFileSync(
+  "node_modules/@alexaltea/keystone-js/dist/keystone.wasm",
+  out + "keystone.wasm",
 );
 // Extract reference metadata without loading the simulator on the landing page.
 const { RISCV, RISCV_REGISTERS } = await import("@specy/risc-v");
@@ -47,7 +66,13 @@ writeFileSync(
   "app/editor/rars.json",
   JSON.stringify({ names: RISCV_REGISTERS, reference }),
 );
-const notices = [];
+const notices = [
+  "public/nasm/LICENSE",
+  "public/nasm/PORT-LICENSE",
+  "public/notices/unicorn-COPYING",
+  "public/notices/keystone-NOTICES.txt",
+  "public/notices/capstone-LICENSE.TXT",
+].map((path) => path + "\n" + readFileSync(path, "utf8"));
 for (const name of Object.keys(
   JSON.parse(readFileSync("package.json", "utf8")).dependencies,
 )) {

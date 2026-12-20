@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { cpus } from "../cpus";
-import { rv } from "../target";
+import { path } from "../target";
 function switchCPU(e: Event) {
   location.assign((e.target as HTMLSelectElement).value);
 }
@@ -52,7 +52,7 @@ function resize(axis: "width" | "height", e: PointerEvent) {
       ><select
         class="cpu-switch"
         aria-label="Switch CPU"
-        :value="rv ? '/riscv' : '/x86_64'"
+        :value="path"
         @change="switchCPU"
       >
         <option v-for="c in cpus" :key="c.path" :value="c.path">

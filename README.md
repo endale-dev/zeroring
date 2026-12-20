@@ -1,16 +1,21 @@
 # ZeroRing
 
-A browser-based assembly playground for x86-64 and RISC-V. Source, assembly and execution stay in the browser.
+A browser-based assembly playground for x86-64, RISC-V, ARM32 and ARM64. Source, assembly and execution stay in the browser.
 
 | Route | Workspace |
 |---|---|
 | `/` | CPU picker |
 | `/x86_64` | NASM and Unicorn, with a subset of Linux user space |
 | `/riscv` | RARS in RV64 mode, with educational environment calls |
+| `/arm` | ARM32 (A32) with Keystone and Unicorn |
+| `/arm64` | ARM64 (A64) with Keystone and Unicorn |
+| `/credits` | Open-source projects and license notices |
 
 Use the CPU selector beside ZeroRing to switch. Click the logo to return to the picker. Switching opens a fresh execution session. The browser saves files, tabs and source breakpoints separately for each CPU. Existing x86-64 files keep their original storage key. Layout and theme are shared.
 
 In **RISC-V**, run the starter to print a greeting. Try **Examples → Read an integer** and enter 21 to print 42. The register panel shows both numeric and ABI names. The assembler can expand a pseudo-instruction into several instructions, so a source line may stay highlighted across multiple steps. A source breakpoint stops on its first instruction. Use Disassembly to break at an individual address. The simulator uses RARS conventions for `ecall`, including services 1, 4, 5 and 10. It does not run a Linux kernel.
+
+In **ARM32** or **ARM64**, run **Sum a loop** and check that R0 or X0 holds 55 and the Z flag is set. Try **Function call** and press F11, then F10 to step over the call. Both targets accept one fixed-width instruction per line and inline data at the end of the program. Use the stack for writable buffers. Thumb mode and separate data sections are unsupported. See [ARM execution and terminal calls](docs/architecture.md#arm-execution-and-terminal-calls).
 
 ## Site and analytics
 
@@ -37,7 +42,7 @@ The **x86-64** starter program assembles automatically. Press **F11** to step th
 The editor starts with 70% of the upper workspace on desktop. The bottom panel spans the full width. Drag either divider to resize it, or double-click to reset it. The browser remembers panel sizes, visibility and the selected bottom tab. **Settings → Restore panel layout** returns to the defaults.
 
 - **Registers** shows full-width values with dimmed leading zeros. During a stop the instruction pane explains the next decoded instruction and shows register results from the last step. The expandable R8–R15 group makes room for this pane. Expand a register to inspect its smaller parts. Double-click a value or a writable memory byte to edit it while paused.
-- **Flags** (x86-64) lists individual bits and their meanings. **Details** shows the selected instruction, its bytes, and register changes from the last step. The available explanations come from the built-in instruction reference.
+- **Flags** (x86-64 and ARM) lists individual bits and their meanings. **Details** shows the selected instruction, its bytes, and register changes from the last step. The available explanations come from the built-in instruction reference.
 - **Focus** keeps the editor and terminal visible and hides the inspector even during a stop. Exit Focus to return to the previous layout. On narrow screens use Editor, CPU and Output to switch views.
 
 | Shortcut | Action |
@@ -70,6 +75,6 @@ npm run preview
 
 Generation checks the CPU routes, all three workers, valid WASM binaries, notices and the absence of test entry points. The preview serves the static app at http://127.0.0.1:4174. Use HTTP or HTTPS for module workers and WebAssembly. For a static host such as Cloudflare Pages, the build command is `npm run generate` and the output folder is `.output/public`. Serve from the domain root with the correct MIME types for JS and WASM. No functions or server runtime are needed.
 
-**Before public distribution**, review [dependencies and release obligations](docs/dependencies.md). In particular, the Unicorn build uses GPLv2. The repository owner needs to decide licensing for the combined application and provide corresponding sources. Generating static files does not publish a site.
+**Before public distribution**, review [dependencies and release obligations](docs/dependencies.md). In particular, the Unicorn and Keystone builds use GPLv2. The repository owner needs to decide licensing for the combined application and provide corresponding sources. Generating static files does not publish a site.
 
 See [architecture](docs/architecture.md) for the flat-binary loader, memory layout, educational syscall ABI, performance limits and unsupported inputs. [Progress](PROGRESS.md) records verification and remaining issues.
