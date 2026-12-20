@@ -1,7 +1,16 @@
 <script setup lang="ts">
-import { PanelRight, PanelBottom, Sun, Moon, Settings2 } from "lucide-vue-next";
+import {
+  Maximize,
+  Minimize,
+  PanelRight,
+  PanelBottom,
+  Sun,
+  Moon,
+  Settings2,
+} from "lucide-vue-next";
 const ui = useLayout(),
   o = ui.options;
+
 const area = ref<HTMLElement>();
 function resize(axis: "width" | "height", e: PointerEvent) {
   const div = e.currentTarget as HTMLElement;
@@ -27,8 +36,11 @@ function resize(axis: "width" | "height", e: PointerEvent) {
 }
 </script>
 <template>
-  <main :class="{ light: o.light }" @keydown.esc="ui.side = ''">
-    <header class="flex items-center">
+  <main
+    :class="{ light: o.light, focused: ui.focus }"
+    @keydown.esc="ui.side = ''"
+  >
+    <header v-show="!ui.focus" class="flex items-center">
       <strong class="brand flex items-center">
         <svg
           width="24"
@@ -46,12 +58,6 @@ function resize(axis: "width" | "height", e: PointerEvent) {
       >
       <slot name="tools" />
       <div class="flex items-center ml-auto">
-        <button title="Toggle bottom panel" @click="o.bottom = !o.bottom">
-          <PanelBottom />
-        </button>
-        <button title="Toggle inspector" @click="o.right = !o.right">
-          <PanelRight />
-        </button>
         <button title="Switch theme" @click="o.light = !o.light">
           <Moon v-if="o.light" /><Sun v-else />
         </button>
@@ -60,9 +66,46 @@ function resize(axis: "width" | "height", e: PointerEvent) {
         </button>
       </div>
     </header>
+    <div class="command-bar flex items-center">
+      <slot name="controls" />
+      <div class="view-actions flex items-center ml-auto">
+        <template v-if="!ui.focus">
+          <button
+            class="panel-switch"
+            title="Toggle bottom panel"
+            :aria-pressed="ui.showOutput"
+            @click="ui.toggleOutput()"
+          >
+            <PanelBottom />
+          </button>
+          <button
+            class="panel-switch"
+            title="Toggle inspector"
+            :aria-pressed="ui.showInspector"
+            @click="ui.toggleInspector()"
+          >
+            <PanelRight />
+          </button>
+        </template>
+        <button
+          :title="
+            (ui.focus ? 'Exit focus mode' : 'Focus mode') +
+            ' (Ctrl+Shift+Enter)'
+          "
+          :aria-pressed="ui.focus"
+          @click="ui.toggleFocus()"
+        >
+          <Minimize v-if="ui.focus" /><Maximize v-else /><span>{{
+            ui.focus ? "Exit focus" : "Focus"
+          }}</span>
+        </button>
+      </div>
+    </div>
     <div class="mobile">
       <button
-        v-for="tab in ['Editor', 'CPU', 'Output']"
+        v-for="tab in ui.focus
+          ? ['Editor', 'Output']
+          : ['Editor', 'CPU', 'Output']"
         :key="tab"
         :class="{ active: ui.mobile === tab }"
         @click="ui.mobile = tab"
@@ -71,7 +114,7 @@ function resize(axis: "width" | "height", e: PointerEvent) {
       </button>
     </div>
     <div class="flex flex-1 min-h-0 relative">
-      <nav class="rail" :class="{ optional: !o.activityBar }">
+      <nav v-if="!ui.focus" class="rail" :class="{ optional: !o.activityBar }">
         <slot name="rail" />
       </nav>
       <aside v-if="ui.side" class="drawer" :class="{ flush: !o.activityBar }">
@@ -91,24 +134,24 @@ function resize(axis: "width" | "height", e: PointerEvent) {
         class="workspace"
         :data-mobile="ui.mobile"
         :style="{
-          '--w': o.right ? 'max(310px,' + o.width + '%)' : '0px',
-          '--h': o.bottom ? o.height + '%' : '0px',
+          '--w': ui.showInspector ? 'max(310px,' + o.width + '%)' : '0px',
+          '--h': ui.showOutput ? o.height + '%' : '0px',
         }"
       >
         <article class="editor"><slot /></article>
-        <article class="bottom" :class="{ collapsed: !o.bottom }">
+        <article class="bottom" :class="{ collapsed: !ui.showOutput }">
           <div
             class="handle horizontal"
             @pointerdown="resize('height', $event)"
-            @dblclick="o.height = 29"
+            @dblclick="o.height = ui.defaults.height"
           />
           <slot name="bottom" />
         </article>
-        <article class="inspector" :class="{ collapsed: !o.right }">
+        <article class="inspector" :class="{ collapsed: !ui.showInspector }">
           <div
             class="handle vertical"
             @pointerdown="resize('width', $event)"
-            @dblclick="o.width = 32"
+            @dblclick="o.width = ui.defaults.width"
           />
           <slot name="inspector" />
         </article>

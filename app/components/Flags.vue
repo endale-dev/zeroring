@@ -36,54 +36,50 @@ function bit(value: bigint, index: number) {
 }
 </script>
 <template>
-  <section v-if="m.snap" class="flags" aria-label="CPU flags">
-    <div class="flex justify-between gap-1">
-      <div
-        v-for="[name, index, tip] in flags"
-        :key="name"
-        class="flag mono"
-        tabindex="0"
-        :title="tip"
-        :class="{
-          set: bit(m.snap.regs.RFLAGS, index),
-          diff:
-            m.snap.previous &&
-            bit(m.snap.previous.RFLAGS, index) !==
-              bit(m.snap.regs.RFLAGS, index),
-        }"
-      >
-        <span>{{ name }}</span><strong>{{
-          bit(m.snap.regs.RFLAGS, index)
-        }}</strong>
-      </div>
+  <section v-if="m.snap" class="flags scroll" aria-label="CPU flags">
+    <div
+      v-for="[name, index, tip] in flags"
+      :key="name"
+      class="flag"
+      :class="{
+        set: bit(m.snap.regs.RFLAGS, index),
+        diff:
+          m.snap.previous &&
+          bit(m.snap.previous.RFLAGS, index) !== bit(m.snap.regs.RFLAGS, index),
+      }"
+    >
+      <code>{{ name }}</code><strong class="mono">{{
+        bit(m.snap.regs.RFLAGS, index)
+      }}</strong>
+      <span>{{ tip }}</span>
     </div>
   </section>
+  <p v-else class="p-4 muted">No active session</p>
 </template>
 <style>
-.flags {
-  padding: 14px 18px 17px;
-  border-top: 1px solid var(--edge);
-  background: var(--panel);
-}
 .flag {
-  min-width: 0;
-  flex: 1;
-  max-width: 44px;
-  text-align: center;
-  font-size: 11px;
+  display: grid;
+  grid-template-columns: 26px 18px 1fr;
+  font-size: 12px;
+  line-height: 1.5;
+  gap: 8px;
+  align-items: baseline;
+  padding: 9px 0;
   color: var(--muted);
-  cursor: help;
 }
+.flag + .flag {
+  border-top: 1px solid var(--edge);
+}
+.flag code,
 .flag strong {
-  display: block;
-  margin-top: 3px;
+  color: var(--text);
   font-size: 13px;
-  font-weight: 500;
 }
 .flag.set strong {
   color: var(--mint);
 }
-.flag.diff strong {
+.flag.diff strong,
+.flag.diff code {
   color: var(--amber);
 }
 </style>

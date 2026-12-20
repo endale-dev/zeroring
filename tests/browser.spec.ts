@@ -48,8 +48,13 @@ test("files, breakpoint, themes and phone views", async ({ page }) => {
   });
   await page.getByTitle("Examples", { exact: true }).click();
   await page.getByRole("button", { name: /Reading terminal input/ }).click();
+  await page.getByRole("button", { name: "History", exact: true }).click();
   await page.keyboard.press("Control+Enter");
   await page.locator("#stdin").fill("Zoë");
+  await page.keyboard.press("Control+Shift+Enter");
+  await page.keyboard.press("Control+Shift+Enter");
+  await expect(page.locator("#stdin")).toBeVisible();
+  await expect(page.locator("#stdin")).toHaveValue("Zoë");
   await page.locator("#stdin").press("Enter");
   await expect(page.locator(".xterm-rows")).toContainText("Zoë");
   await page.getByTitle("Switch theme").click();
@@ -60,6 +65,7 @@ test("files, breakpoint, themes and phone views", async ({ page }) => {
     "reading-terminal-input.asm",
   );
   await expect(page.locator("footer")).toContainText("Ready");
+  await page.getByRole("button", { name: "Terminal", exact: true }).click();
   await page
     .locator(".editor .tabs button")
     .filter({ hasText: "main.asm" })
@@ -147,6 +153,7 @@ test("pause, study a step, then continue from the same CPU state", async ({
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await expect(footer).toContainText("Exited");
   await expect(footer).toContainText("8 instructions");
+  await page.getByRole("button", { name: "Terminal", exact: true }).click();
   await expect(page.locator(".xterm-rows")).toContainText("Hello, ZeroRing!");
   await expect(page.locator(".zr-next")).toHaveCount(0);
   await page.getByTitle("Reset", { exact: true }).click();
@@ -206,7 +213,7 @@ test("pause a full-speed loop and continue to a new breakpoint", async ({
   await expect(footer).toContainText("Running");
   await page.keyboard.press("F5");
   await expect(footer).toContainText("Paused");
-  const rax = page.locator(".reg").first().locator("span");
+  const rax = page.locator(".reg").first().locator(":scope > span");
   const value = BigInt((await rax.innerText()).trim());
   expect(value).toBeGreaterThan(0n);
   await page.locator(".view-line").nth(1).click();
@@ -218,4 +225,69 @@ test("pause a full-speed loop and continue to a new breakpoint", async ({
   expect([value, value + 1n]).toContain(resumed);
   await page.keyboard.press("Shift+F5");
   await expect(footer).toContainText("Stopped");
+});
+
+test("full-width output, contextual inspector, and temporary focus mode", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  const footer = page.locator("footer");
+  const cpu = page.locator(".inspector");
+  const panel = page.locator(".bottom");
+  const editor = page.locator("article.editor");
+  await expect(footer).toContainText("Ready", { timeout: 20000 });
+  expect((await editor.boundingBox())!.width / 1366).toBeCloseTo(0.7, 2);
+  expect((await panel.boundingBox())!.width).toBe(1366);
+  const handle = (await page.locator(".handle.vertical").boundingBox())!;
+  await page.mouse.move(handle.x + 3, handle.y + 30);
+  await page.mouse.down();
+  await page.mouse.move(840, handle.y + 30);
+  await page.mouse.up();
+  const resized = (await editor.boundingBox())!.width;
+  expect(resized).toBeLessThan(860);
+  await page.getByTitle("Toggle inspector").click();
+  await expect(cpu).toBeHidden();
+  await page.keyboard.press("F11");
+  await expect(cpu).toBeVisible();
+  expect((await editor.boundingBox())!.width).toBe(resized);
+  await expect(cpu.locator(".instruction")).toContainText("Copy a value");
+  await expect(cpu.locator(".last-change")).toContainText("RAX ← 0x1");
+  await expect(cpu.locator(".reg").first().locator(".zeros")).toHaveText(
+    "0x000000000000000",
+  );
+  await cpu.getByRole("button", { name: "Flags", exact: true }).click();
+  await expect(cpu.locator(".flag")).toHaveCount(9);
+  await cpu.getByRole("button", { name: "Details", exact: true }).click();
+  await expect(cpu.locator(".delta").first()).toContainText("RAX");
+  await panel.getByRole("button", { name: "Disassembly", exact: true }).click();
+  await panel.locator(".decoded").nth(2).click();
+  await expect(cpu.locator(".detail-view")).toContainText(
+    "Calculate an effective address",
+  );
+  await page.screenshot({ path: ".research/disassembly.png" });
+  await page.keyboard.press("Control+Shift+Enter");
+  await expect(cpu).toBeHidden();
+  await expect(page.locator("header")).toBeHidden();
+  await expect(panel.locator(".console")).toBeVisible();
+  await page.keyboard.press("F11");
+  await expect(footer).toContainText("2 instructions");
+  await expect(cpu).toBeHidden();
+  await page.screenshot({ path: ".research/focus.png" });
+  await page.getByTitle(/Exit focus mode/).click();
+  await expect(panel.locator(".disasm")).toBeVisible();
+  await expect(cpu).toBeVisible();
+  await page.keyboard.press("F5");
+  await expect(footer).toContainText("Exited");
+  await expect(cpu).toBeHidden();
+  await page.reload();
+  await expect(footer).toContainText("Ready", { timeout: 20000 });
+  await expect(panel.locator(".disasm")).toBeVisible();
+  await expect(cpu).toBeHidden();
+  await page.getByTitle("Toggle inspector").click();
+  expect((await editor.boundingBox())!.width).toBe(resized);
+  await page.getByTitle("Settings (Ctrl+,)").click();
+  await page.getByRole("button", { name: "Restore panel layout" }).click();
+  await expect(cpu).toBeVisible();
+  await expect(panel.locator(".console")).toBeVisible();
 });

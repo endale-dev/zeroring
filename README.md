@@ -13,13 +13,21 @@ The starter program assembles automatically. Press **F11** to step through the f
 - **F4** runs to the instruction on the cursor line once. **F9** toggles a persistent breakpoint. **Step (F11)** executes one instruction. **Next (F10)** steps over a call.
 - For timed stepping, open the arrow beside **Run** and choose a speed under **Auto-step**. Choose another speed there to change it while running. The time limit includes delays. After a pause, F5 resumes at full speed.
 - When paused or auto-stepping in the editor and disassembly, **mint ▶** marks the next instruction, **amber ✓** the one just completed, and **blue** the previous three steps. When a loop revisits a line, the next instruction takes priority. The line numbers above the editor and the History tab help track repeated steps.
-- Click the editor gutter or a disassembly circle to stop before an instruction. Select Details for the last step’s before-and-after values. Register arrows expose slices. Double-click values or writable memory bytes while paused to edit.
-- Drag panel borders to resize. Double-click a divider to restore its default size. The toolbar restores hidden panels. Settings can restore the desktop activity bar. Use the CPU and Output switches on narrow screens.
+- Click the editor gutter or a disassembly circle to stop before an instruction. Select a disassembly row to inspect its operands and jump to the matching source line without moving RIP.
 - File saves stay with this browser origin. Export .asm files before clearing site data. Each tab assembles independently.
+
+## Workspace
+
+The editor starts with 70% of the upper workspace on desktop. The bottom panel spans the full width. Drag either divider to resize it, or double-click to reset it. The browser remembers panel sizes, visibility and the selected bottom tab. **Settings → Restore panel layout** returns to the defaults.
+
+- **Registers** shows full-width values with dimmed leading zeros. During a stop the instruction pane explains the next decoded instruction and shows register results from the last step. The expandable R8–R15 group makes room for this pane. Expand a register to inspect its smaller parts. Double-click a value or a writable memory byte to edit it while paused.
+- **Flags** lists individual bits and their meanings. **Details** shows the selected instruction, its bytes, and register changes from the last step. The available explanations come from the built-in instruction reference.
+- **Focus** keeps the editor and terminal visible and hides the inspector even during a stop. Exit Focus to return to the previous layout. On narrow screens use Editor, CPU and Output to switch views.
 
 | Shortcut | Action |
 |---|---|
 | Ctrl+Enter | Reassemble and run |
+| Ctrl+Shift+Enter | Toggle Focus |
 | F4 | Run to cursor |
 | F5 / Shift+F5 | Run, pause or continue / stop |
 | F10 / F11 | Step over / into |

@@ -23,6 +23,8 @@ Work in order through the numbered milestones below. The first unchecked item is
 
 - [x] 18. Full-speed Run and Continue, Run to cursor, opt-in Auto-step and simplified panels. F5 ignores saved study speeds. Chrome verified pausing a full-speed loop, continuing to a new breakpoint, F4 inside a call, timed steps and the phone layout. Passed type checks, lint, static build verification, 2 unit tests, 46 engine tests and 6 UI tests.
 
+- [x] 19. Editor-first layout, full-width output, live instruction details and temporary Focus mode. Chrome verified the 70/30 desktop split, resizing and reload, input during Focus, disassembly selection, CPU visibility, register changes and phone layout. Passed static verification, type checks, lint, 2 unit tests and 7 UI tests.
+
 ## Remaining release work and known limits
 
 - The application runs in the browser and can be previewed locally. No hosted service was provisioned. Public release still needs the owner's license decision and a complete source distribution. Review [dependencies](docs/dependencies.md).

@@ -16,6 +16,23 @@ const project = useProject(),
   m = useMachine(),
   ui = useLayout();
 useShortcuts();
+watch(
+  () => m.status,
+  (status) => {
+    if (["Assembling", "Idle", "Stopped", "Exited"].includes(status)) {
+      ui.debugInspector = undefined;
+      if (status !== "Exited") ui.requestedPanel = undefined;
+    }
+    if (m.tracing && m.snap && ui.debugInspector === undefined) {
+      ui.debugInspector = true;
+      ui.upper = "Registers";
+    }
+  },
+);
+watch([() => m.program, () => m.snap?.count, () => ui.lower], () => {
+  ui.inspectAddress = undefined;
+});
+
 onMounted(() => m.assemble());
 onBeforeUnmount(() => m.stop());
 </script>
@@ -31,8 +48,8 @@ onBeforeUnmount(() => m.stop());
           Reference
         </button>
       </div>
-      <Controls />
     </template>
+    <template #controls><Controls /> </template>
     <template #rail>
       <button
         title="Files"

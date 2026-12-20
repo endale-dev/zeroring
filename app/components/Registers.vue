@@ -6,6 +6,25 @@ const ui = useLayout(),
   o = ui.options,
   m = useMachine();
 const open = ref<Register>();
+const expanded = ref<boolean>();
+const compact = computed(
+  () => !(expanded.value ?? (!m.tracing && ui.inspectAddress === undefined)),
+);
+const extended = names.slice(8, 16);
+const visible = computed(() =>
+  compact.value ? names.filter((n) => !extended.includes(n)) : names,
+);
+function splitValue(n: Register) {
+  const value = format(m.snap!.regs[n], o.format) ?? "";
+  const prefix =
+    o.format === "Hex"
+      ? (value.match(/^0x0*(?=.)/)?.[0] ?? "")
+      : o.format === "Binary"
+        ? (value.match(/^[0 ]*(?=.)/)?.[0] ?? "")
+        : "";
+  return { prefix, digits: value.slice(prefix.length) };
+}
+
 function edit(name: Register) {
   if (!m.paused) return;
   const input = prompt(
@@ -21,12 +40,29 @@ function edit(name: Register) {
 }
 </script>
 <template>
-  <div v-if="m.snap" class="scroll regs mono">
+  <div v-if="m.snap" class="scroll regs mono" :class="{ compact }">
     <div
-      v-for="n in names"
+      v-for="n in visible"
       :key="n"
-      :class="{ divider: ['RSI', 'R8', 'RIP'].includes(n) }"
+      :class="{ divider: ['RSI', 'RIP'].includes(n) }"
     >
+      <button
+        v-if="n === (compact ? 'RIP' : 'R8')"
+        class="extended"
+        :aria-expanded="!compact"
+        @click="expanded = compact"
+      >
+        <ChevronRight :class="{ 'rotate-90': !compact }" />R8–R15<span
+          v-if="
+            compact &&
+            extended.some(
+              (r) => m.snap?.previous && m.snap.previous[r] !== m.snap.regs[r],
+            )
+          "
+          class="changed"
+          >changed</span
+        >
+      </button>
       <div
         class="reg"
         :class="{
@@ -45,7 +81,8 @@ function edit(name: Register) {
             m.snap.previous ? 'Previous ' + hex(m.snap.previous[n], 16) : ''
           "
           @dblclick="edit(n)"
-          >{{ format(m.snap.regs[n], o.format) }}</span
+          ><span class="zeros">{{ splitValue(n).prefix }}</span
+          >{{ splitValue(n).digits }}</span
         >
         <button :disabled="!m.paused" :title="'Edit ' + n" @click="edit(n)">
           <Pencil />
@@ -72,6 +109,26 @@ function edit(name: Register) {
   </div>
 </template>
 <style>
+main .regs.compact .reg {
+  min-height: clamp(22px, calc((100cqh - 205px) / 10), 39px);
+}
+.zeros {
+  color: color-mix(in srgb, var(--muted) 78%, var(--panel));
+  font-weight: 400;
+}
+.reg.changed .zeros {
+  color: var(--muted);
+}
+main .regs .extended:not(.monaco-editor *) {
+  font-size: 12px;
+  min-height: 23px;
+  justify-content: start;
+  width: 100%;
+}
+.regs .extended svg {
+  width: 13px;
+  height: 13px;
+}
 .regs {
   padding: 5px 10px;
   font-size: 13px;

@@ -1,39 +1,33 @@
 <script setup lang="ts">
-import { hex, octet, type Instruction } from "../../engine/types";
-const ui = useLayout(),
-  m = useMachine(),
-  p = useProject();
+import { hex, names, octet } from "../../engine/types";
 import { guide } from "../../reference/guide";
-const lesson = computed(() => guide[selected.value?.mnemonic || ""]);
-const choice = shallowRef<Instruction>();
-const selected = computed(() => choice.value ?? m.current);
-watch(
-  () => [m.snap?.regs.RIP, m.program],
-  async () => {
-    choice.value = undefined;
-    await nextTick();
-    if (m.tracing)
-      document
-        .querySelector(".disasm .here")
-        ?.scrollIntoView({ block: "nearest" });
-  },
+const ui = useLayout(),
+  m = useMachine();
+const choice = computed(() =>
+  ui.inspectAddress === undefined
+    ? undefined
+    : m.instructions.get(ui.inspectAddress),
 );
-function choose(i: Instruction) {
-  choice.value = i;
-  if (i.line) p.jump = { line: i.line };
-}
-function toggle(i: Instruction) {
-  if (i.line && p.file.lines.includes(i.line)) p.toggle(i.line);
-  else
-    m.points = m.points.includes(i.address)
-      ? m.points.filter((a) => a !== i.address)
-      : [...m.points, i.address];
-}
+const selected = computed(() => choice.value ?? m.current);
+const lesson = computed(() => guide[selected.value?.mnemonic ?? ""]);
+const changes = computed(() => {
+  const s = m.snap,
+    before = s?.previous;
+  if (!s || !before) return [];
+  return names
+    .filter((n) => before[n] !== s.regs[n])
+    .map((name) => ({
+      name,
+      before: hex(before[name]),
+      after: hex(s.regs[name]),
+    }));
+});
+const results = computed(() => changes.value.filter((c) => c.name !== "RIP"));
 </script>
 <template>
   <div class="bar tabs">
     <button
-      v-for="name in ['Registers', 'Disassembly', 'Details']"
+      v-for="name in ['Registers', 'Flags', 'Details']"
       :key="name"
       :class="{ selected: ui.upper === name }"
       @click="ui.upper = name"
@@ -54,100 +48,136 @@ function toggle(i: Instruction) {
       </option>
     </select>
   </div>
-  <template v-if="ui.upper === 'Registers'"><Registers /><Flags /></template>
-  <template v-else>
-    <div v-if="ui.upper === 'Disassembly'" class="scroll disasm mono">
-      <div
-        v-for="i in m.program?.instructions"
-        :key="i.address"
-        :class="{
-          here: m.tracing && m.current === i,
-          picked: choice === i,
-          'just-ran':
-            m.tracing && m.current !== i && m.snap?.last?.address === i.address,
-          recent:
-            m.current !== i &&
-            m.snap?.last?.address !== i.address &&
-            m.recent.has(i.address),
-        }"
-        @click="choose(i)"
-      >
-        <button
-          :title="'Toggle breakpoint at ' + hex(i.address)"
-          @click.stop="toggle(i)"
+  <Registers v-if="ui.upper === 'Registers'" />
+  <Flags v-else-if="ui.upper === 'Flags'" />
+  <div v-else class="scroll detail-view">
+    <template v-if="selected">
+      <div class="detail-heading">
+        <span class="caption"
+          >{{ choice ? "Selected" : "Current" }} instruction</span
         >
-          {{ m.breaks.includes(i.address) ? "●" : "○" }}
+        <button v-if="choice" @click="ui.inspectAddress = undefined">
+          Clear selection
         </button>
-        <span class="muted">{{ hex(i.address) }}</span>
-        <span
-          ><b>{{ i.mnemonic }}</b> {{ i.operands
-          }}<small>{{ Array.from(i.bytes, octet).join(" ") }}</small></span
-        >
       </div>
-    </div>
-    <div v-if="selected" class="p-4 border-t border-[var(--edge)]">
-      <p class="caption mb-2">
-        {{ choice ? "Selected" : "Current" }} instruction
-      </p>
       <code class="accent"
         >{{ selected.mnemonic }} {{ selected.operands }}</code
       >
-      <div class="mono muted mt-2">
+      <p class="mono muted">
         {{ hex(selected.address) }} ·
         {{ Array.from(selected.bytes, octet).join(" ") }}
-      </div>
-    </div>
-    <div v-if="ui.upper === 'Details'" class="scroll p-4">
-      <div v-if="lesson" class="mb-5 leading-6">
+      </p>
+      <template v-if="lesson">
         <p>{{ lesson.purpose }}</p>
         <p class="muted">Flags · {{ lesson.flags }}</p>
-        <p class="mono accent">{{ lesson.example }}</p>
-      </div>
-      <p v-if="m.snap?.last" class="caption">Last executed</p>
-      <div class="mono my-3">
-        {{ m.snap?.last?.mnemonic }} {{ m.snap?.last?.operands }}
-      </div>
-      <template v-if="m.snap?.previous">
-        <div v-for="(v, n) in m.snap.regs" :key="n" class="mono text-xs">
-          <p v-if="v !== m.snap.previous[n]" class="mb-3">
-            {{ n }} &nbsp;{{ hex(m.snap.previous[n], 16) }}<br /><span
-              class="changed"
-            >
-              → {{ hex(v, 16) }}</span
-            >
-          </p>
+        <div>
+          <span class="muted mr-2">Example</span
+          ><code>{{ lesson.example }}</code>
         </div>
       </template>
-      <p v-else class="muted">
-        Step an instruction to compare register values.
-      </p>
+    </template>
+    <template v-if="m.snap?.last">
+      <p class="caption mt-3">Last executed</p>
+      <code class="changed"
+        >{{ m.snap.last.mnemonic }} {{ m.snap.last.operands }}</code
+      >
+      <div v-for="c in changes" :key="c.name" class="mono delta">
+        <strong>{{ c.name }}</strong>
+        <span class="muted">{{ c.before }}</span> →
+        <span class="changed">{{ c.after }}</span>
+      </div>
+    </template>
+    <p v-if="!selected && !m.snap?.last" class="muted">
+      No instruction selected
+    </p>
+  </div>
+  <section
+    v-if="selected && (m.tracing || choice) && ui.upper !== 'Details'"
+    class="instruction"
+  >
+    <div class="flex items-baseline gap-3">
+      <span class="caption">{{
+        choice
+          ? "Selected"
+          : m.status === "Waiting"
+            ? "Waiting"
+            : m.status === "Error"
+              ? "Fault"
+              : "Next"
+      }}</span>
+      <code class="accent"
+        >{{ selected.mnemonic }} {{ selected.operands }}</code
+      >
+      <button
+        v-if="choice"
+        class="ml-auto"
+        @click="ui.inspectAddress = undefined"
+      >
+        Clear selection
+      </button>
     </div>
-  </template>
+    <p v-if="lesson">{{ lesson.purpose }}</p>
+    <p v-else class="mono muted">
+      {{ hex(selected.address) }} ·
+      {{ Array.from(selected.bytes, octet).join(" ") }}
+    </p>
+    <div v-if="!choice && m.snap?.last && results.length" class="last-change">
+      <span class="caption">Last</span>
+      <code class="muted"
+        >{{ m.snap.last.mnemonic }} {{ m.snap.last.operands }}</code
+      >
+      <code v-for="c in results" :key="c.name" class="changed"
+        >{{ c.name }} ← {{ c.after }}</code
+      >
+    </div>
+  </section>
 </template>
 <style>
-.disasm > div {
-  display: grid;
-  grid-template-columns: 33px 92px 1fr;
-  align-items: start;
-  padding: 7px 0;
+.instruction,
+.detail-view {
+  padding: 12px 16px;
   font-size: 12px;
-  line-height: 20px;
-  cursor: pointer;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
-.disasm button:not(.monaco-editor *) {
-  color: var(--red);
-  min-height: 20px;
+.instruction {
+  border-top: 1px solid var(--edge);
+  max-height: 39%;
+  overflow: auto;
+  flex: none;
 }
-.disasm .picked {
-  outline: 1px solid var(--mint);
-  outline-offset: -1px;
+.instruction p {
+  margin-top: 5px;
 }
-.disasm small {
+.instruction code,
+.detail-view code {
+  font-size: 13px;
+}
+.last-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 11px;
+  margin-top: 6px;
+}
+.last-change code {
+  font-size: 12px;
+}
+.detail-view > * {
   display: block;
-  color: var(--muted);
-  font-size: 11px;
+  margin-bottom: 7px;
 }
-.disasm b {
-  color: var(--mint);
+.detail-view .delta {
+  padding: 6px 0;
+  border-top: 1px solid var(--edge);
+}
+.detail-view .delta strong {
+  display: inline-block;
+  min-width: 8ch;
+}
+.detail-view .detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 </style>

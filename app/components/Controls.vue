@@ -101,7 +101,7 @@ function breakpoint() {
       title="Stop (Shift+F5)"
       @click="machine.stop()"
     >
-      <Square />
+      <Square /><span>Stop</span>
     </button>
     <i />
     <button
@@ -118,13 +118,19 @@ function breakpoint() {
     >
       <CornerRightDown /><span>Next</span>
     </button>
-    <button title="Reset" @click="machine.assemble()"><RotateCcw /></button>
+    <button title="Reset" @click="machine.assemble()">
+      <RotateCcw /><span>Reset</span>
+    </button>
   </div>
 </template>
 <style>
 .tools {
   gap: 3px;
-  margin-inline: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tools > * {
+  flex: none;
 }
 .tools i {
   height: 18px;

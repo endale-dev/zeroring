@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const o = useLayout().options;
+const ui = useLayout(),
+  o = ui.options;
 </script>
 <template>
   <div class="preferences p-4">
@@ -26,17 +27,12 @@ const o = useLayout().options;
       >Scrollback
       <input v-model.number="o.scrollback" type="number" min="10" max="10000"
     /></label>
-    <button
-      @click="
-        Object.assign(o, { height: 29, width: 32, bottom: true, right: true })
-      "
-    >
-      Restore panel layout
-    </button>
+    <button @click="ui.resetLayout()">Restore panel layout</button>
     <div class="caption mt-6 mb-3">Keyboard shortcuts</div>
     <div
       v-for="[key, label] in [
         ['Ctrl Enter', 'Assemble and run'],
+        ['Ctrl Shift Enter', 'Focus mode'],
         ['F4', 'Run to cursor'],
         ['F5', 'Run / Pause / Continue'],
         ['Shift F5', 'Stop'],

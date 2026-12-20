@@ -20,17 +20,14 @@ async function copy(value: string) {
 <template>
   <div class="bar tabs">
     <button
-      v-for="name in [
-        'Terminal',
-        'Memory',
-        'Stack',
-        'Machine code',
-        'Problems',
-        'History',
-      ]"
+      v-for="name in ui.focus
+        ? ui.lower === 'Problems'
+          ? ['Terminal', 'Problems']
+          : ['Terminal']
+        : ui.panels"
       :key="name"
       :class="{ selected: ui.lower === name }"
-      @click="ui.lower = name"
+      @click="ui.selectPanel(name)"
     >
       {{ name
       }}<small v-if="name === 'Problems' && p.problems.length" class="error">{{
@@ -45,6 +42,7 @@ async function copy(value: string) {
     </div>
   </div>
   <Console v-if="ui.lower === 'Terminal'" />
+  <Disassembly v-else-if="ui.lower === 'Disassembly'" />
   <Memory v-else-if="ui.lower === 'Memory'" />
   <Stack v-else-if="ui.lower === 'Stack'" />
   <div v-else-if="ui.lower === 'Machine code'" class="scroll p-3">
