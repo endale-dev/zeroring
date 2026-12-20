@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ArrowRight, Moon, Sun, Github, HardDrive } from "lucide-vue-next";
 import { cpus, repo } from "./cpus";
-import LoopTrace from "./LoopTrace.vue";
+import SiliconChip from "./SiliconChip.vue";
 const ui = useLayout();
 </script>
 <template>
@@ -40,18 +40,17 @@ const ui = useLayout();
             :href="c.path"
             :aria-label="c.name + ' assembly editor, ' + c.isa"
           >
+            <SiliconChip :cpu="c.name" />
             <strong>{{ c.name }}</strong>
             <span>{{ c.isa }}<i>/</i>{{ c.target }}</span>
-            <ArrowRight :size="18" />
+            <ArrowRight class="arrow" :size="18" />
           </a>
         </nav>
       </section>
-      <LoopTrace />
     </div>
     <footer>
       <div class="wrap">
         <span><HardDrive />Files are saved in this browser.</span>
-        <a href="/examples">How the loop works</a>
         <a href="/runtime/THIRD-PARTY.txt">License notices</a>
       </div>
     </footer>
@@ -120,12 +119,9 @@ footer a:hover {
   color: var(--mint);
 }
 .desk {
-  display: grid;
-  grid-template-columns: 1.06fr 1fr;
-  align-items: center;
-  gap: clamp(50px, 8vw, 115px);
+  max-width: 700px;
   margin-block: auto;
-  padding: 68px 0 78px;
+  padding: 48px 0 58px;
 }
 h1 {
   font-size: clamp(32px, 3.47vw, 46px);
@@ -138,7 +134,7 @@ h1 {
   font-size: 16px;
   line-height: 1.55;
   margin: 15px 0 34px;
-  max-width: 420px;
+  max-width: 560px;
 }
 h2 {
   font: 500 12px var(--code);
@@ -152,13 +148,13 @@ h2 {
 }
 .list a {
   display: grid;
-  grid-template-columns: 30% 1fr auto;
+  grid-template-columns: 68px 1fr auto 46px;
   align-items: center;
-  min-height: 56px;
+  min-height: 78px;
   border-bottom: 1px solid var(--rule);
 }
 .list a strong {
-  font-size: 19px;
+  font-size: 21px;
   font-weight: 540;
   letter-spacing: -0.45px;
 }
@@ -172,17 +168,18 @@ h2 {
   color: var(--muted);
   opacity: 0.55;
 }
-.list svg {
+.list .arrow {
+  justify-self: end;
   color: var(--muted);
   margin-right: 4px;
   transition: transform 0.15s;
 }
 .list a:hover strong,
-.list a:hover svg,
+.list a:hover .arrow,
 .list a:focus-visible strong {
   color: var(--mint);
 }
-.list a:hover svg {
+.list a:hover .arrow {
   transform: translateX(4px);
 }
 footer div {
@@ -194,32 +191,15 @@ footer span {
   gap: 9px;
   margin-right: auto;
 }
-@media (max-width: 900px) {
-  .desk {
-    gap: 36px;
-    grid-template-columns: 1fr 1fr;
-  }
-  .wrap {
-    width: 92%;
-  }
-  .list a span {
-    font-size: 12px;
-  }
-  .list i {
-    margin: 0 5px;
-  }
-  .intro {
-    font-size: 15px;
-  }
-}
 @media (max-width: 760px) {
   .desk {
-    grid-template-columns: 100%;
-    gap: 37px;
     padding: 42px 0;
   }
   .wrap {
-    width: min(90%, 510px);
+    width: 90%;
+  }
+  .intro {
+    font-size: 15px;
   }
   header nav {
     gap: 16px;
@@ -240,18 +220,45 @@ footer span {
     margin: 12px 0 28px;
   }
   footer div {
+    font-size: 12px;
+    gap: 8px;
+    padding-block: 16px;
     flex-wrap: wrap;
-    gap: 14px 20px;
-    padding: 20px 0;
   }
-  footer span {
-    width: 100%;
+}
+@media (max-width: 550px) {
+  .list a {
+    grid-template-columns: 60px 1fr auto;
+    grid-template-rows: auto auto;
+    row-gap: 3px;
+    padding-block: 14px;
+  }
+  .list a strong {
+    align-self: end;
+    font-size: 19px;
+  }
+  .list a span {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    font-size: 12px;
+  }
+  .list i {
+    margin: 0 6px;
+  }
+  .chip,
+  .arrow {
+    grid-row: 1 / 3;
+  }
+  .chip {
+    width: 43px;
+    height: 43px;
+  }
+  .arrow {
+    grid-column: 3;
   }
 }
 @media (max-width: 380px) {
-  .list a strong {
-    font-size: 16px;
-  }
   .list a span {
     font-size: 11px;
   }

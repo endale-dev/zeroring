@@ -24,7 +24,7 @@ The landing page, [loop examples](https://zeroring.dev/examples), [credits](http
 
 Production builds reuse the ZeroRing Studio Google Tag Manager container `GTM-KDLKGKGZ`. The script runs on zeroring.dev and www.zeroring.dev. A noscript iframe is included in production HTML. Set `NUXT_PUBLIC_GTM_ID` to an empty string at build time to omit both, or provide another container ID. The application does not push source, registers or terminal contents into the data layer. Review the published container and consent configuration before deploying. Browser tests intercept the tag instead of sending traffic.
 
-The landing page lets you step through a fixed loop trace. **Open in editor** opens the example in the selected debugger without executing it or replacing edits. [Search and launch notes](docs/search.md) cover the public domain transition, indexing checks and search research.
+Choose a CPU on the landing page to open its workspace. The separate **Examples** guide opens a loop in each debugger without executing it or replacing edits. [Search and launch notes](docs/search.md) cover the public domain transition, indexing checks and search research.
 
 ## Start locally
 

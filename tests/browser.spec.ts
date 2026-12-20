@@ -581,57 +581,68 @@ test("landing links and loop guide work without JavaScript", async ({
     "Assembly playground",
   );
   await expect(page.locator(".list a")).toHaveCount(4);
+  await expect(page.locator(".list a .chip")).toHaveCount(4);
+  await expect(
+    page.locator(".landing pre, .landing code, .landing .trace"),
+  ).toHaveCount(0);
   await page.getByRole("link", { name: "Examples", exact: true }).click();
   await expect(page.locator("article pre")).toHaveCount(4);
   await expect(page.locator("article .open")).toHaveCount(4);
   await page.close();
 });
 
-for (const [name, path] of [
-  ["x86-64", "/x86_64"],
-  ["RISC-V", "/riscv"],
-  ["ARM32", "/arm"],
-  ["ARM64", "/arm64"],
+for (const [name, path, sum, counter] of [
+  ["x86-64", "/x86_64", "RAX", "RCX"],
+  ["RISC-V", "/riscv", "T0", "T1"],
+  ["ARM32", "/arm", "R0", "R1"],
+  ["ARM64", "/arm64", "X0", "X1"],
 ] as const) {
   test(
-    "loop trace matches the " + name + " debugger",
-    async ({ page, context }) => {
-      await page.goto("/");
-      await page.getByLabel("Example CPU").selectOption({ label: name });
-      const open = page.getByRole("link", { name: "Open in editor" });
+    "loop guide opens and steps in the " + name + " debugger",
+    async ({ page }) => {
+      await page.goto("/examples");
+      const open = page.getByRole("link", {
+        name: "Open in the " + name + " debugger",
+      });
       await expect(open).toHaveAttribute("href", path + "#sum");
-      await page.getByRole("button", { name: "Restart example" }).click();
-      const editor = await context.newPage();
-      await editor.goto(path + "#sum");
-      const footer = editor.locator("footer");
+      await open.click();
+      const footer = page.locator("footer");
       await expect(footer).toContainText("Ready", { timeout: 20000 });
-      await expect(editor.locator(".view-lines")).toContainText("again");
-      const registers = await page.locator(".values b").allTextContents();
-      for (let step = 0; step <= 11; step++) {
+      await expect(page.locator(".view-lines")).toContainText("again");
+      const total = page.locator('[data-reg="' + sum + '"]');
+      const remaining = page.locator('[data-reg="' + counter + '"]');
+      // Next line, sum and counter before and after each instruction.
+      const states = [
+        [1, 0, 0],
+        [2, 0, 0],
+        [4, 0, 3],
+        [5, 3, 3],
+        [6, 3, 2],
+        [4, 3, 2],
+        [5, 5, 2],
+        [6, 5, 1],
+        [4, 5, 1],
+        [5, 6, 1],
+        [6, 6, 0],
+        [0, 6, 0],
+      ] as const;
+      for (const [step, [next, value, left]] of states.entries()) {
         if (step) {
-          await page.getByRole("button", { name: "Step", exact: true }).click();
-          await editor.keyboard.press("F11");
+          await page.keyboard.press("F11");
           await expect(footer).toContainText(step + " instruction");
+          if (next) await expect(footer).toContainText("Line " + next);
         }
-        const values = await page.locator(".values strong").allTextContents();
-        for (const [i, reg] of registers.entries()) {
-          const actual = editor.locator(
-            '[data-reg="' + reg.toUpperCase() + '"]',
-          );
-          await expect(actual).toContainText("000" + values[i]);
-        }
-        if (step > 0 && step < 11)
-          await expect(footer).toContainText(
-            "Line " + (await page.locator(".next .number").innerText()),
-          );
+        await expect(total).toContainText("000" + value);
+        await expect(remaining).toContainText("000" + left);
       }
       await expect(footer).toContainText("Exited");
-      await editor.goto(path + "#sum");
-      await expect(editor.locator(".editor .tabs")).toContainText("main.asm");
-      await expect(editor.locator(".editor .tabs")).not.toContainText(
+      await page.goto("/examples");
+      await open.click();
+      await expect(footer).toContainText("Ready", { timeout: 20000 });
+      await expect(page.locator(".editor .tabs")).toContainText("main.asm");
+      await expect(page.locator(".editor .tabs")).not.toContainText(
         "sum-1.asm",
       );
-      await editor.close();
     },
   );
 }

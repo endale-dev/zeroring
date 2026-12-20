@@ -7,7 +7,6 @@ export const cpus = [
     title: "Online x86-64 Assembler and Debugger (NASM)",
     description:
       "Run x86-64 assembly online with NASM syntax. Set breakpoints, inspect RAX and the stack, and compare source lines with machine code and disassembly.",
-    registers: ["rax", "rcx"],
     source: `    mov  rax, 0
     mov  rcx, 3
 again:
@@ -27,7 +26,6 @@ again:
     title: "Online RISC-V Simulator and Assembly Debugger (RV64)",
     description:
       "Assemble and step through RV64 programs in a browser with RARS. Inspect RISC-V registers by ABI name, follow branches and try interactive ecall examples.",
-    registers: ["t0", "t1"],
     source: `    li   t0, 0
     li   t1, 3
 again:
@@ -47,7 +45,6 @@ again:
     title: "Online ARM32 Assembly Emulator and Debugger (A32)",
     description:
       "Write and run 32-bit ARM assembly online in A32 mode. Step through A32 instructions, inspect R0–R12 and see how arithmetic changes the CPSR flags.",
-    registers: ["r0", "r1"],
     source: `    mov  r0, #0
     mov  r1, #3
 again:
@@ -67,7 +64,6 @@ again:
     title: "Online ARM64 Assembler and Debugger (AArch64)",
     description:
       "Run AArch64 assembly online with Keystone and Unicorn. Follow ARM64 branches, check 64-bit X registers and watch the NZCV flags change as you step.",
-    registers: ["x0", "x1"],
     source: `    mov  x0, #0
     mov  x1, #3
 again:

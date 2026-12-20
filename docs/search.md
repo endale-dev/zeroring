@@ -9,7 +9,7 @@ I reviewed results for online x86-64 NASM debuggers, RISC-V simulators and ARM64
 - [AArch64 Playground](https://aarch64-playground.com/) and [ASim](https://computation-structures.github.io/asim/) illustrate why the execution mode matters. ZeroRing distinguishes [ARM32 A32](https://zeroring.dev/arm) and [ARM64 AArch64](https://zeroring.dev/arm64).
 - The [loop guide](https://zeroring.dev/examples) answers how to write a loop, when a conditional branch is taken and how to verify the result in each debugger. The source and register table are in the generated HTML. Links with #sum open an editable copy. Each editor keeps its own canonical URL.
 
-Google recommends [descriptive titles](https://developers.google.com/search/docs/appearance/title-link) and explains that [snippets usually come from visible content](https://developers.google.com/search/docs/appearance/snippet). Keep the copy specific to what each debugger does. The static build [prerenders the public pages](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics). The trace uses a small set of states tested against the four debuggers so the home page can avoid loading Monaco or the native engines.
+Google recommends [descriptive titles](https://developers.google.com/search/docs/appearance/title-link) and explains that [snippets usually come from visible content](https://developers.google.com/search/docs/appearance/snippet). Keep the copy specific to what each debugger does. The static build [prerenders the public pages](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics). The homepage links directly to the four editors and the separate loop guide without loading Monaco or the native engines.
 
 ## Local checks
 

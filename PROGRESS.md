@@ -33,6 +33,8 @@ Work in order through the numbered milestones below. The first unchecked item is
 
 - [x] 23. Replaced illustrated CPU cards with editor links and a step-through loop. Added /examples, per-CPU search copy, search and migration notes, and static checks for seven pages. Disabled editor prefetch and confirmed the 3.5 MB uncompressed JS chunk was absent from the landing page in Chrome. Checked widths from 320 to 1366 pixels and compared all four example traces to the debuggers. All 18 browser tests, two unit tests, lint, type checks and the static build passed. The public domain still serves the other ZeroRing app. See docs/search.md before replacing it.
 
+- [x] 24. Removed the homepage loop trace, centered the CPU list and added four original SVG chip icons. The separate /examples guide still opens editable samples for all four CPUs. Checked both themes and five viewport widths from 320 to 1366 pixels. Seven targeted Chrome tests, static verification, type checks, lint and both unit tests passed.
+
 ## Remaining release work and known limits
 
 - The application runs in the browser and can be previewed locally. No hosted service was provisioned. Public release still needs the owner's license decision and a complete source distribution. Review [dependencies](docs/dependencies.md).
