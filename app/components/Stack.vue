@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { sp, fp } from "../target";
 import { hex } from "../../engine/types";
 const m = useMachine(),
   ui = useLayout();
@@ -23,7 +24,7 @@ const rows = computed(() => {
     const call = s.last;
     const returnedTo =
       call?.mnemonic === "call" &&
-      BigInt(address) === s.regs.RSP &&
+      BigInt(address) === s.regs[sp] &&
       value === BigInt(call.address + call.bytes.length);
     return { address, value, changed, returnedTo };
   });
@@ -33,7 +34,7 @@ function show(address: number) {
   ui.bottom("Memory");
 }
 watch(
-  () => m.snap?.regs.RSP,
+  () => m.snap?.regs[sp],
   async () => {
     await nextTick();
     document.querySelector(".stack .sp")?.scrollIntoView({ block: "center" });
@@ -51,13 +52,13 @@ watch(
       :key="r.address"
       class="stackrow"
       :class="{
-        sp: BigInt(r.address) === m.snap?.regs.RSP,
+        sp: BigInt(r.address) === m.snap?.regs[sp],
         changed: r.changed,
       }"
     >
       <span
-        >{{ BigInt(r.address) === m.snap?.regs.RSP ? "RSP →" : ""
-        }}{{ BigInt(r.address) === m.snap?.regs.RBP ? "RBP →" : "" }}</span
+        >{{ BigInt(r.address) === m.snap?.regs[sp] ? sp + " →" : ""
+        }}{{ BigInt(r.address) === m.snap?.regs[fp] ? fp + " →" : "" }}</span
       >
       <button @click="show(r.address)">{{ hex(r.address, 8) }}</button>
       <button title="Follow value" @click="show(Number(r.value))">

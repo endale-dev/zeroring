@@ -6,6 +6,12 @@
 - Nuxt, Vue, Pinia, Tailwind, Monaco and xterm.js (including fit) are MIT. Retain notices and Monaco third-party notices. Lucide uses ISC with MIT portions. Inter and JetBrains Mono use SIL OFL 1.1. Keep their licenses with redistributed fonts. No font modifications. Development tools are not served to the browser.
 - [WebSASM](https://github.com/Kermit-King/WebSASM) also pairs NASM and Unicorn. Its React dock system, SASM macros, C shims and command interpreter would need extensive replacement for the specified Vue educational UI and small syscall boundary. Reuse the engines directly. No playground application source was copied.
 
+## RISC-V
+
+[Specy’s RARS port](https://github.com/Specy/rars/tree/615cd7d9521ab0f3bf06d40d842c0213c13b1860) supplies the assembler, instruction metadata, RISC-V execution and environment calls. The package is pinned to `@specy/risc-v@4.3.0` (MIT). Keep the copyright and permission notice in [RARS-LICENSE.txt](../public/notices/RARS-LICENSE.txt) with copies or substantial portions of the software. The npm archive lacks a license file, so the notice comes from License.txt at its npm gitHead. The install script includes that notice in THIRD-PARTY.txt and extracts register names and instruction reference entries. There are no changes to the upstream code. The worker adapter and UI are local.
+
+Evaluated [Venus](https://github.com/kvakil/venus), [riscv-rust](https://github.com/takahirox/riscv-rust) and the [Specy assembly editor](https://github.com/Specy/asm-editor). The standalone RARS package provides the RV64 assembler, line mapping, debugger and simulator in one browser-compatible module. It avoids replacing the existing Vue workspace or adding a separate ELF toolchain. Before integration, a standalone Chrome proof assembled and stepped a program, produced 35184372088874 using a 45-bit shift and addition, and printed a string from memory. The integration tests exercise the same operations in the worker.
+
 ## Release checklist
 
 1. Regenerate the browser tree from a clean lockfile installation. Keep `nasm/`, `notices/`, `runtime/THIRD-PARTY.txt` and the individual license files in the distribution. The runtime script combines the direct package notices, including Monaco's bundled third-party notices. Check for additional transitive code with each lockfile change.

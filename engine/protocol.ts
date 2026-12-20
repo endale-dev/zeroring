@@ -24,10 +24,10 @@ export interface Limits {
   maxSteps: number;
   maxTime: number;
 }
-export interface ExecutionSnapshot {
+export interface ExecutionSnapshot<R = RegisterState> {
   status: Status;
-  regs: RegisterState;
-  previous?: RegisterState;
+  regs: R;
+  previous?: R;
   count: number;
   last?: Instruction;
   history: number[];
@@ -47,13 +47,14 @@ export type WorkerMessage =
   | { type: "speed"; speed: number }
   | { type: "breaks"; breaks: number[] }
   | { type: "input"; value: string; eof: boolean }
+  | { type: "rv-register"; index: number; value: bigint }
   | { type: "register"; name: Register; value: bigint }
   | { type: "memory"; address: number; value?: number }
   | { type: "search"; bytes: number[] };
-export interface Response {
+export interface Response<R = RegisterState> {
   found?: number;
   program?: Program;
-  snapshot?: ExecutionSnapshot;
+  snapshot?: ExecutionSnapshot<R>;
   errors?: Diagnostic[];
   notice?: string;
 }

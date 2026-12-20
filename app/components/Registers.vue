@@ -15,7 +15,7 @@ const visible = computed(() =>
   compact.value ? names.filter((n) => !extended.includes(n)) : names,
 );
 function splitValue(n: Register) {
-  const value = format(m.snap!.regs[n], o.format) ?? "";
+  const value = format(m.snap!.regs[n]!, o.format) ?? "";
   const prefix =
     o.format === "Hex"
       ? (value.match(/^0x0*(?=.)/)?.[0] ?? "")
@@ -29,7 +29,7 @@ function edit(name: Register) {
   if (!m.paused) return;
   const input = prompt(
     "Edit " + name + ". Changing CPU state can alter execution.",
-    hex(m.snap!.regs[name], 16),
+    hex(m.snap!.regs[name]!, 16),
   );
   if (input !== null)
     try {
@@ -78,7 +78,7 @@ function edit(name: Register) {
         </button>
         <span
           :title="
-            m.snap.previous ? 'Previous ' + hex(m.snap.previous[n], 16) : ''
+            m.snap.previous ? 'Previous ' + hex(m.snap.previous[n]!, 16) : ''
           "
           @dblclick="edit(n)"
           ><span class="zeros">{{ splitValue(n).prefix }}</span
@@ -91,7 +91,7 @@ function edit(name: Register) {
       <div v-if="open === n" class="aliases">
         <div v-for="[label, bits, offset] in aliases(n)" :key="label">
           <span>{{ label }}</span><code>{{
-            format(m.snap.regs[n] >> BigInt(offset), o.format, bits)
+            format(m.snap.regs[n]! >> BigInt(offset), o.format, bits)
           }}</code
           ><small>bits {{ offset + bits - 1 }}–{{ offset }}</small>
           <div

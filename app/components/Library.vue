@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { examples } from "../../examples/library";
-import { guide } from "../../reference/guide";
+import { rvExamples } from "../../examples/riscv";
+import { examples as x86Examples } from "../../examples/library";
+import { guide, rv } from "../target";
+const examples = rv ? rvExamples : x86Examples;
 const ui = useLayout(),
   p = useProject(),
   query = ref(""),
@@ -49,7 +51,7 @@ function open(name: string, source: string) {
         >
         <p>{{ lesson.purpose }}</p>
         <code class="changed">{{ lesson.example }}</code>
-        <p><b>Flags</b> · {{ lesson.flags }}</p>
+        <p v-if="!rv"><b>Flags</b> · {{ lesson.flags }}</p>
         <p class="muted">{{ lesson.mistake }}</p>
       </div>
       <div class="grid grid-cols-3 mt-4 mono">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { rv } from "../target";
 import { Copy, Download, Trash2 } from "lucide-vue-next";
 import { hex, octet } from "../../engine/types";
 import { download } from "../files";
@@ -56,7 +57,7 @@ async function copy(value: string) {
       :disabled="!m.program"
       @click="download('image.bin', m.program!.bytes)"
     >
-      <Download />Download image
+      <Download />{{ rv ? "Download .text" : "Download image" }}
     </button>
     <div class="mono leading-6 mt-2">{{ bytes }}</div>
   </div>

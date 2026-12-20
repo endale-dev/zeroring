@@ -25,6 +25,8 @@ Work in order through the numbered milestones below. The first unchecked item is
 
 - [x] 19. Editor-first layout, full-width output, live instruction details and temporary Focus mode. Chrome verified the 70/30 desktop split, resizing and reload, input during Focus, disassembly selection, CPU visibility, register changes and phone layout. Passed static verification, type checks, lint, 2 unit tests and 7 UI tests.
 
+- [x] 20. CPU picker, separate /x86_64 and /riscv routes, top CPU switcher and RARS RV64 worker. Verified the package in a standalone Chrome proof before integration. All 10 UI cases passed across runs, including all six RV64 examples, 64-bit loads and stores, Step Over, I/O, execution limits and saved source isolation. Type checks, lint, 2 unit tests, static verification and HTTP checks for all three routes passed. The RISC-V inspector covers integer registers and bounded memory windows. See docs/architecture.md for limits.
+
 ## Remaining release work and known limits
 
 - The application runs in the browser and can be previewed locally. No hosted service was provisioned. Public release still needs the owner's license decision and a complete source distribution. Review [dependencies](docs/dependencies.md).

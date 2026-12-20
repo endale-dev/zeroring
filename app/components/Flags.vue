@@ -42,14 +42,15 @@ function bit(value: bigint, index: number) {
       :key="name"
       class="flag"
       :class="{
-        set: bit(m.snap.regs.RFLAGS, index),
+        set: bit(m.snap.regs.RFLAGS!, index),
         diff:
           m.snap.previous &&
-          bit(m.snap.previous.RFLAGS, index) !== bit(m.snap.regs.RFLAGS, index),
+          bit(m.snap.previous.RFLAGS!, index) !==
+            bit(m.snap.regs.RFLAGS!, index),
       }"
     >
       <code>{{ name }}</code><strong class="mono">{{
-        bit(m.snap.regs.RFLAGS, index)
+        bit(m.snap.regs.RFLAGS!, index)
       }}</strong>
       <span>{{ tip }}</span>
     </div>

@@ -35,3 +35,11 @@ The worker intercepts decoded SYSCALL instructions. RAX selects the service, wit
 ## Reproduction
 
 `npm run test:engine` uses a separate .engine-tests directory. The proof loads the original vendor scripts in a browser before running the modular adapter, worker and example suites. Production tests use generated assets served over loopback. Only Chromium-based Chrome has been verified here. The first production load includes a large editor bundle and about 5.6 MB of uncompressed engine assets. Static hosting should enable compression and serve .wasm as application/wasm.
+
+## CPU routing and RISC-V
+
+The static build emits index pages at the root, /x86_64 and /riscv. The landing page defers loading the editor. Each CPU navigation creates an independent document and worker. Local files use zr.projects.v1 for x86-64 and zr.projects.riscv.v1 for RISC-V. The original x86 pipeline and memory map described above apply only to /x86_64.
+
+The RISC-V worker creates a fresh RARS instance per assembly, selects RV64 and uses the RARS assembly profile. The simulator supplies the integer register file, decoded statements, source lines, instruction bytes and execution. The adapter supplies bounded batches, breakpoints, terminal handlers and memory windows. Step Over targets the return address of a decoded jal or jalr that links to ra, checking the stack pointer on return. Source breakpoints use the first instruction of a contiguous expansion. As on x86, stepping operates on one decoded instruction.
+
+The inspector exposes PC and 32 integer registers. There is no x86 flags view, floating-point register view or CSR view on this route. Memory browsing covers assembled text, a 192 KiB data window at 0x10010000 and a 64 KiB stack window near the initial SP. The binary download contains the text section. Output is limited to 1 MiB. Programs use one source file and the RARS environment, with console I/O and no host file access, GUI or MIDI services. The address windows describe the UI, not the entire emulator map.

@@ -1,19 +1,24 @@
+import { rv } from "../target";
+import { rvHello } from "../../examples/riscv";
 import { defineStore } from "pinia";
 import { hello } from "../../examples/hello";
 import type { Diagnostic } from "../../engine/types";
 export const useProject = defineStore("project", () => {
+  const blank = rv
+    ? ".text\n.globl main\nmain:\n    nop\n"
+    : "BITS 64\ndefault rel\n\nsection .text\n    global _start\n\n_start:\n    nop\n";
   const files = ref([
     {
       id: "main",
       name: "main.asm",
-      source: hello,
+      source: rv ? rvHello : hello,
       lines: [] as number[],
     },
   ]);
   const active = ref("main");
   const ui = useLayout();
   const opened = ref(["main"]);
-  const key = "zr.projects.v1";
+  const key = rv ? "zr.projects.riscv.v1" : "zr.projects.v1";
   try {
     const data = JSON.parse(localStorage.getItem(key) || "null");
     if (
@@ -78,7 +83,7 @@ export const useProject = defineStore("project", () => {
         opened.value.at(-1) || files.value.find((f) => f.id !== id)?.id;
       if (next) select(next);
       else if (files.value.length) select(id);
-      else open("main.asm", "BITS 64\nsection .text\n_start:\n    nop");
+      else open("main.asm", blank);
     }
   }
   function remove() {
@@ -89,10 +94,7 @@ export const useProject = defineStore("project", () => {
   function create() {
     const name = prompt("New assembly file", unique("untitled"));
     if (name?.trim()) {
-      open(
-        name,
-        "BITS 64\ndefault rel\n\nsection .text\n    global _start\n\n_start:\n    nop\n",
-      );
+      open(name, blank);
       ui.side = "";
     }
   }

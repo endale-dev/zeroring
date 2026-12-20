@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { hex, names, octet } from "../../engine/types";
-import { guide } from "../../reference/guide";
+import { guide, rv, rvNames, pc } from "../target";
+const tabs = rv ? ["Registers", "Details"] : ["Registers", "Flags", "Details"];
 const ui = useLayout(),
   m = useMachine();
 const choice = computed(() =>
@@ -14,20 +15,20 @@ const changes = computed(() => {
   const s = m.snap,
     before = s?.previous;
   if (!s || !before) return [];
-  return names
+  return (rv ? [pc, ...rvNames] : names)
     .filter((n) => before[n] !== s.regs[n])
     .map((name) => ({
       name,
-      before: hex(before[name]),
-      after: hex(s.regs[name]),
+      before: hex(before[name]!),
+      after: hex(s.regs[name]!),
     }));
 });
-const results = computed(() => changes.value.filter((c) => c.name !== "RIP"));
+const results = computed(() => changes.value.filter((c) => c.name !== pc));
 </script>
 <template>
   <div class="bar tabs">
     <button
-      v-for="name in ['Registers', 'Flags', 'Details']"
+      v-for="name in tabs"
       :key="name"
       :class="{ selected: ui.upper === name }"
       @click="ui.upper = name"
@@ -48,7 +49,9 @@ const results = computed(() => changes.value.filter((c) => c.name !== "RIP"));
       </option>
     </select>
   </div>
-  <Registers v-if="ui.upper === 'Registers'" />
+  <RvRegisters v-if="rv && ui.upper === 'Registers'" /><Registers
+    v-else-if="ui.upper === 'Registers'"
+  />
   <Flags v-else-if="ui.upper === 'Flags'" />
   <div v-else class="scroll detail-view">
     <template v-if="selected">
@@ -69,7 +72,7 @@ const results = computed(() => changes.value.filter((c) => c.name !== "RIP"));
       </p>
       <template v-if="lesson">
         <p>{{ lesson.purpose }}</p>
-        <p class="muted">Flags · {{ lesson.flags }}</p>
+        <p v-if="!rv" class="muted">Flags · {{ lesson.flags }}</p>
         <div>
           <span class="muted mr-2">Example</span
           ><code>{{ lesson.example }}</code>
@@ -116,7 +119,9 @@ const results = computed(() => changes.value.filter((c) => c.name !== "RIP"));
         Clear selection
       </button>
     </div>
-    <p v-if="lesson">{{ lesson.purpose }}</p>
+    <p v-if="lesson">
+      {{ rv ? lesson.purpose.split(":")[0]?.trim() : lesson.purpose }}
+    </p>
     <p v-else class="mono muted">
       {{ hex(selected.address) }} ·
       {{ Array.from(selected.bytes, octet).join(" ") }}

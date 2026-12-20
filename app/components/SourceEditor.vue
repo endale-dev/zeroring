@@ -6,6 +6,7 @@ import "monaco-editor/esm/vs/editor/contrib/hover/browser/hoverContribution.js";
 import "monaco-editor/esm/vs/editor/contrib/suggest/browser/suggestController.js";
 import "monaco-editor/esm/vs/editor/contrib/bracketMatching/browser/bracketMatching.js";
 import "monaco-editor/esm/vs/editor/contrib/folding/browser/folding.js";
+import { language } from "../target";
 import { setup } from "../editor/language";
 const machine = useMachine(),
   project = useProject(),
@@ -66,7 +67,8 @@ onMounted(() => {
     () => project.file.id,
     () => {
       const { id, source } = project.file;
-      if (!models.has(id)) models.set(id, m.editor.createModel(source, "nasm"));
+      if (!models.has(id))
+        models.set(id, m.editor.createModel(source, language));
       editor.setModel(models.get(id)!);
     },
     { immediate: true },
@@ -135,7 +137,7 @@ onMounted(() => {
     const model = models.get(project.file.id)!;
     m.editor.setModelMarkers(
       model,
-      "nasm",
+      language,
       project.problems
         .filter((p) => p.line)
         .map((p) => ({

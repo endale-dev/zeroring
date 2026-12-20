@@ -1,12 +1,22 @@
 # ZeroRing
 
-A local-first x86-64 learning environment built with Nuxt, TypeScript and WebAssembly. Source stays in the browser. The target is an educational subset of Linux user space.
+A browser-based assembly playground for x86-64 and RISC-V. Source, assembly and execution stay in the browser.
+
+| Route | Workspace |
+|---|---|
+| `/` | CPU picker |
+| `/x86_64` | NASM and Unicorn, with a subset of Linux user space |
+| `/riscv` | RARS in RV64 mode, with educational environment calls |
+
+Use the CPU selector beside ZeroRing to switch. Click the logo to return to the picker. Switching opens a fresh execution session. The browser saves files, tabs and source breakpoints separately for each CPU. Existing x86-64 files keep their original storage key. Layout and theme are shared.
+
+In **RISC-V**, run the starter to print a greeting. Try **Examples → Read an integer** and enter 21 to print 42. The register panel shows both numeric and ABI names. The assembler can expand a pseudo-instruction into several instructions, so a source line may stay highlighted across multiple steps. A source breakpoint stops on its first instruction. Use Disassembly to break at an individual address. The simulator uses RARS conventions for `ecall`, including services 1, 4, 5 and 10. It does not run a Linux kernel.
 
 ## Start locally
 
 Use Node 22.17+ and npm. From the repository root run `npm ci`, then `npm run dev`. The install script copies browser dependencies from the lockfile installation and creates the runtime notices. Open the local URL printed by Nuxt. No accounts, API keys or remote execution services are required.
 
-The starter program assembles automatically. Press **F11** to step through the four argument loads. At the first syscall RAX is 1, RDI is 1, RSI points at the message and RDX is 17. Look up `message` in Memory to see its UTF-8 bytes. Return to Terminal and step the syscall. **F5** continues through exit.
+The **x86-64** starter program assembles automatically. Press **F11** to step through the four argument loads. At the first syscall RAX is 1, RDI is 1, RSI points at the message and RDX is 17. Look up `message` in Memory to see its UTF-8 bytes. Return to Terminal and step the syscall. **F5** continues through exit.
 
 - Open Examples to create editable copies. Choose **Reading terminal input** and run it to echo a line. Send EOF with Ctrl+D.
 - **F5** runs at full speed until a breakpoint, input request, exit, error or execution limit. Press F5 during a run to pause. Press it again to continue with the same registers and memory. **Shift+F5** stops the session.
@@ -21,7 +31,7 @@ The starter program assembles automatically. Press **F11** to step through the f
 The editor starts with 70% of the upper workspace on desktop. The bottom panel spans the full width. Drag either divider to resize it, or double-click to reset it. The browser remembers panel sizes, visibility and the selected bottom tab. **Settings → Restore panel layout** returns to the defaults.
 
 - **Registers** shows full-width values with dimmed leading zeros. During a stop the instruction pane explains the next decoded instruction and shows register results from the last step. The expandable R8–R15 group makes room for this pane. Expand a register to inspect its smaller parts. Double-click a value or a writable memory byte to edit it while paused.
-- **Flags** lists individual bits and their meanings. **Details** shows the selected instruction, its bytes, and register changes from the last step. The available explanations come from the built-in instruction reference.
+- **Flags** (x86-64) lists individual bits and their meanings. **Details** shows the selected instruction, its bytes, and register changes from the last step. The available explanations come from the built-in instruction reference.
 - **Focus** keeps the editor and terminal visible and hides the inspector even during a stop. Exit Focus to return to the previous layout. On narrow screens use Editor, CPU and Output to switch views.
 
 | Shortcut | Action |
@@ -52,7 +62,7 @@ npm run e2e
 npm run preview
 ```
 
-Generation includes a check for both workers, valid WASM binaries, notices and the absence of test entry points. The preview serves the static app at http://127.0.0.1:4174. Use HTTP or HTTPS for module workers and WebAssembly. For a static host such as Cloudflare Pages, the build command is `npm run generate` and the output folder is `.output/public`. Serve from the domain root with the correct MIME types for JS and WASM. No functions or server runtime are needed.
+Generation checks the CPU routes, all three workers, valid WASM binaries, notices and the absence of test entry points. The preview serves the static app at http://127.0.0.1:4174. Use HTTP or HTTPS for module workers and WebAssembly. For a static host such as Cloudflare Pages, the build command is `npm run generate` and the output folder is `.output/public`. Serve from the domain root with the correct MIME types for JS and WASM. No functions or server runtime are needed.
 
 **Before public distribution**, review [dependencies and release obligations](docs/dependencies.md). In particular, the Unicorn build uses GPLv2. The repository owner needs to decide licensing for the combined application and provide corresponding sources. Generating static files does not publish a site.
 

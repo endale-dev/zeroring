@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
   ssr: false,
+  nitro: { prerender: { routes: ["/x86_64", "/riscv"] } },
   compatibilityDate: "2025-10-01",
   devtools: { enabled: false },
   modules: ["@pinia/nuxt"],
@@ -9,7 +10,7 @@ export default defineNuxtConfig({
   app: {
     head: {
       link: [{ rel: "icon", href: "/mark.svg" }],
-      title: "ZeroRing · x86-64 Playground",
+      title: "ZeroRing · Assembly playground",
       htmlAttrs: { lang: "en" },
     },
   },

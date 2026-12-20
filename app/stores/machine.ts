@@ -1,3 +1,4 @@
+import { rv, pc } from "../target";
 import { defineStore } from "pinia";
 import type {
   Command,
@@ -13,8 +14,8 @@ export const useMachine = defineStore("machine", () => {
   const ui = useLayout(),
     p = useProject();
   const program = shallowRef<Program>(),
-    snap = shallowRef<ExecutionSnapshot>(),
-    prior = shallowRef<ExecutionSnapshot>();
+    snap = shallowRef<ExecutionSnapshot<Record<string, bigint>>>(),
+    prior = shallowRef<ExecutionSnapshot<Record<string, bigint>>>();
   const status = ref<Status>("Idle"),
     text = ref(""),
     points = ref<number[]>([]);
@@ -44,7 +45,7 @@ export const useMachine = defineStore("machine", () => {
   const current = computed(() =>
     status.value === "Exited"
       ? undefined
-      : instructions.value.get(Number(snap.value?.regs.RIP)),
+      : instructions.value.get(Number(snap.value?.regs[pc])),
   );
   const recent = computed(
     () => new Set(tracing.value ? snap.value?.history.slice(-4, -1) : []),
@@ -97,9 +98,13 @@ export const useMachine = defineStore("machine", () => {
     p.problems = [];
     text.value = "";
     decoder = new TextDecoder();
-    worker = new Worker(new URL("../../engine/worker.ts", import.meta.url), {
-      type: "module",
-    });
+    worker = rv
+      ? new Worker(new URL("../../engine/riscv.worker.ts", import.meta.url), {
+          type: "module",
+        })
+      : new Worker(new URL("../../engine/worker.ts", import.meta.url), {
+          type: "module",
+        });
     timer = setTimeout(() => {
       stop();
       fail([
@@ -110,7 +115,9 @@ export const useMachine = defineStore("machine", () => {
     }, 15000);
     worker.onerror = (e) =>
       fail([{ message: e.message || "Worker failed to initialize." }]);
-    worker.onmessage = ({ data }: MessageEvent<Response>) => {
+    worker.onmessage = ({
+      data,
+    }: MessageEvent<Response<Record<string, bigint>>>) => {
       clearTimeout(timer);
       if (data.errors) return fail(data.errors);
       if (data.snapshot?.status === "Running") {
@@ -154,7 +161,12 @@ export const useMachine = defineStore("machine", () => {
   const breaks = computed(() => [
     ...points.value,
     ...(program.value?.instructions
-      .filter((i) => i.line && p.file.lines.includes(i.line))
+      .filter(
+        (i, k, all) =>
+          i.line &&
+          p.file.lines.includes(i.line) &&
+          (!rv || all[k - 1]?.line !== i.line),
+      )
       .map((i) => i.address) || []),
   ]);
   watch(breaks, (b) => {

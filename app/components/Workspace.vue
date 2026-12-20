@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { rv } from "../target";
+function switchCPU(e: Event) {
+  location.assign((e.target as HTMLSelectElement).value);
+}
 import {
   Maximize,
   Minimize,
@@ -41,7 +45,7 @@ function resize(axis: "width" | "height", e: PointerEvent) {
     @keydown.esc="ui.side = ''"
   >
     <header v-show="!ui.focus" class="flex items-center">
-      <strong class="brand flex items-center">
+      <a href="/" class="brand flex items-center" title="Choose a CPU">
         <svg
           width="24"
           height="24"
@@ -54,8 +58,16 @@ function resize(axis: "width" | "height", e: PointerEvent) {
           <path d="M16 8a8 8 0 1 1-8 8M6 26 26 6" />
           <circle cx="10" cy="10" r="1.6" fill="currentColor" stroke="none" />
         </svg>
-        ZeroRing</strong
+        ZeroRing</a
+      ><select
+        class="cpu-switch"
+        aria-label="Switch CPU"
+        :value="rv ? '/riscv' : '/x86_64'"
+        @change="switchCPU"
       >
+        <option value="/x86_64">x86-64</option>
+        <option value="/riscv">RISC-V</option>
+      </select>
       <slot name="tools" />
       <div class="flex items-center ml-auto">
         <button title="Switch theme" @click="o.light = !o.light">

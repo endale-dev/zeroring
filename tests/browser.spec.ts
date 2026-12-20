@@ -6,7 +6,7 @@ test("assemble, step, run and inspect the static app", async ({ page }) => {
     if (msg.type() === "error") console.log(msg.text().slice(0, 300));
   });
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto("/");
+  await page.goto("/x86_64");
   await expect(page.locator("footer")).toContainText("Ready", {
     timeout: 25000,
   });
@@ -42,7 +42,7 @@ test("assemble, step, run and inspect the static app", async ({ page }) => {
 });
 test("files, breakpoint, themes and phone views", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto("/");
+  await page.goto("/x86_64");
   await expect(page.locator("footer")).toContainText("Ready", {
     timeout: 20000,
   });
@@ -91,7 +91,7 @@ test("files, breakpoint, themes and phone views", async ({ page }) => {
   await expect(page.locator("footer")).toContainText("Exited");
 });
 test("editor changes, step over and memory inspector", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/x86_64");
   await expect(page.locator("footer")).toContainText("Ready", {
     timeout: 20000,
   });
@@ -120,7 +120,7 @@ test("pause, study a step, then continue from the same CPU state", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto("/");
+  await page.goto("/x86_64");
   const footer = page.locator("footer");
   await expect(footer).toContainText("Ready", { timeout: 20000 });
   await page.getByRole("button", { name: "Run options" }).click();
@@ -167,7 +167,7 @@ test("F5 ignores saved speed and F4 runs to a temporary stop", async ({
   await page.addInitScript(() =>
     localStorage.setItem("zr.options", JSON.stringify({ speed: 1 })),
   );
-  await page.goto("/");
+  await page.goto("/x86_64");
   const footer = page.locator("footer");
   await expect(footer).toContainText("Ready", { timeout: 20000 });
   await page.keyboard.press("F5");
@@ -203,7 +203,7 @@ test("pause a full-speed loop and continue to a new breakpoint", async ({
   await page.addInitScript(() =>
     localStorage.setItem("zr.options", JSON.stringify({ maxSteps: 10000000 })),
   );
-  await page.goto("/");
+  await page.goto("/x86_64");
   const footer = page.locator("footer");
   await expect(footer).toContainText("Ready", { timeout: 20000 });
   await page.locator(".view-line").first().click();
@@ -231,7 +231,7 @@ test("full-width output, contextual inspector, and temporary focus mode", async 
   page,
 }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
-  await page.goto("/");
+  await page.goto("/x86_64");
   const footer = page.locator("footer");
   const cpu = page.locator(".inspector");
   const panel = page.locator(".bottom");
@@ -290,4 +290,138 @@ test("full-width output, contextual inspector, and temporary focus mode", async 
   await page.getByRole("button", { name: "Restore panel layout" }).click();
   await expect(cpu).toBeVisible();
   await expect(panel.locator(".console")).toBeVisible();
+});
+
+test("CPU picker and switching preserve independent source and breakpoints", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  const x = page.getByRole("link", { name: /x86-64/ });
+  await expect(x).toHaveAttribute("href", "/x86_64");
+  await expect(page.getByRole("link", { name: /RISC-V/ })).toHaveAttribute(
+    "href",
+    "/riscv",
+  );
+  await page.screenshot({ path: ".research/landing.png" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: ".research/landing-phone.png" });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await x.click();
+  const footer = page.locator("footer");
+  await expect(footer).toContainText("Ready", { timeout: 20000 });
+  const pick = page.getByLabel("Switch CPU");
+  await expect(pick).toHaveValue("/x86_64");
+  await page.locator(".view-line").first().click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.insertText("mov rax, 12345\ninc rax");
+  await page.keyboard.press("F9");
+  await pick.selectOption("/riscv");
+  await expect(page).toHaveURL(/\/riscv\/?$/);
+  await expect(footer).toContainText("Ready", { timeout: 20000 });
+  await expect(pick).toHaveValue("/riscv");
+  await expect(page.locator(".view-lines")).toContainText("Hello, RISC-V!");
+  await page.keyboard.press("F11");
+  await expect(footer).toContainText("Paused");
+  await page.screenshot({ path: ".research/riscv.png" });
+  await page.keyboard.press("F5");
+  await expect(footer).toContainText("Exited");
+  await expect(page.locator(".xterm-rows")).toContainText("Hello, RISC-V!");
+  await page.locator(".view-line").first().click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.insertText("li t0, 999");
+  await pick.selectOption("/x86_64");
+  await expect(footer).toContainText("Ready", { timeout: 20000 });
+  await expect(page.locator(".view-lines")).toContainText("12345");
+  await page.keyboard.press("F5");
+  await expect(footer).toContainText("Breakpoint");
+  await pick.selectOption("/riscv");
+  await expect(footer).toContainText("Ready", { timeout: 20000 });
+  await expect(page.locator(".view-lines")).toContainText("999");
+  await page.getByTitle("Choose a CPU").click();
+  await expect(
+    page.getByRole("heading", { name: "Choose a CPU" }),
+  ).toBeVisible();
+});
+test("RV64 examples, I/O, disassembly, step over, memory and limits", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/riscv");
+  const footer = page.locator("footer");
+  await expect(footer).toContainText("Ready", { timeout: 20000 });
+  async function example(name: string, key = "F5") {
+    await page.getByTitle("Examples", { exact: true }).click();
+    await page.getByRole("button", { name: new RegExp(name) }).click();
+    await page.keyboard.press(key);
+  }
+  await example("Add two numbers");
+  await expect(page.locator(".xterm-rows")).toContainText("42");
+  await example("Sum a loop");
+  await expect(page.locator(".xterm-rows")).toContainText("55");
+  await example("Read an integer");
+  await page.locator("#stdin").fill("21", { timeout: 8000 });
+  await page.locator("#stdin").press("Enter");
+  await expect(page.locator(".xterm-rows")).toContainText("42");
+  await example("Function call", "F11");
+  await expect(footer).toContainText("Paused");
+  await page.keyboard.press("F10");
+  await expect(footer).toContainText("Line 5");
+  await page.keyboard.press("F5");
+  await expect(page.locator(".xterm-rows")).toContainText("49");
+  await example("64-bit memory");
+  const a0 = page
+    .locator(".rv-reg")
+    .filter({ has: page.getByText("a0", { exact: true }) });
+  await expect(a0).toContainText("0x000020000000002A");
+  await page.getByRole("button", { name: "Disassembly", exact: true }).click();
+  await expect(page.locator(".decoded").first()).toContainText("addi");
+  await page.getByRole("button", { name: "Memory", exact: true }).click();
+  await expect(page.locator(".memrow").first()).toContainText("2A");
+  await page.locator(".view-line").first().click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.insertText("bad_instruction x1, x2");
+  await page.keyboard.press("F5");
+  await expect(footer).toContainText("Error");
+  await expect(page.locator(".bottom .error").last()).toContainText(
+    "bad_instruction",
+  );
+  expect(errors).toEqual([]);
+});
+
+test("RV64 source breakpoints, run to cursor, stdout, and instruction limit", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("zr.options", JSON.stringify({ maxSteps: 30 })),
+  );
+  await page.goto("/riscv");
+  const footer = page.locator("footer");
+  await expect(footer).toContainText("Ready", { timeout: 20000 });
+  const lines = page.locator(".view-line");
+  await lines.nth(6).click();
+  await page.keyboard.press("F9");
+  await page.keyboard.press("F5");
+  await expect(footer).toContainText("Breakpoint");
+  await expect(footer).toContainText("0 instructions");
+  await lines.nth(8).click();
+  await page.keyboard.press("F4");
+  await expect(footer).toContainText("Paused");
+  await expect(footer).toContainText("3 instructions");
+  await page.keyboard.press("F5");
+  await expect(footer).toContainText("Exited");
+  await lines.nth(6).click();
+  await page.keyboard.press("F9");
+  await page.keyboard.press("Control+a");
+  await page.keyboard.insertText(
+    '.data\nmsg: .ascii "output"\n.text\nmain:\nli a0,1\nla a1,msg\nli a2,6\nli a7,64\necall\nloop: j loop',
+  );
+  await page.keyboard.press("F5");
+  await expect(footer).toContainText("Error");
+  await expect(page.locator(".bottom")).toContainText(
+    "Instruction limit reached",
+  );
+  await page.getByRole("button", { name: "Terminal", exact: true }).click();
+  await expect(page.locator(".xterm-rows")).toContainText("output");
 });

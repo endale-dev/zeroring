@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { rv, pc, sp, rvNames } from "../target";
 import { hex, octet, regionFor, type Register } from "../../engine/types";
 const m = useMachine(),
   ui = useLayout();
@@ -51,17 +52,19 @@ function move(address: number) {
 }
 function jump() {
   const q = query.value.trim();
-  const reg = m.snap!.regs[q.toUpperCase() as Register];
+  const name =
+    rv && /^x\d+$/i.test(q) ? rvNames[Number(q.slice(1))] : q.toUpperCase();
+  const reg = name ? m.snap!.regs[name] : undefined;
   move(m.program!.symbols[q] ?? Number(reg ?? q));
 }
 watch(
-  () => [follow.value, m.snap?.regs.RIP, m.snap?.regs.RSP],
+  () => [follow.value, m.snap?.regs[pc], m.snap?.regs[sp]],
   ([name], [old, rip, rsp]) => {
     if (
       name &&
       m.snap &&
       (name !== old ||
-        m.snap.regs[name as Register] !== (name === "RSP" ? rsp : rip))
+        m.snap.regs[name as Register] !== (name === sp ? rsp : rip))
     )
       move(Number(m.snap.regs[name as Register]));
   },
@@ -130,13 +133,13 @@ onMounted(() => {
       </select>
       <input
         v-model="query"
-        placeholder="Address, RSP, symbol"
+        :placeholder="'Address, ' + sp + ', symbol'"
         @keydown.enter="jump"
       /><button @click="jump">Go</button>
       <select v-model="follow" aria-label="Follow">
         <option value="">Follow…</option>
-        <option>RIP</option>
-        <option>RSP</option>
+        <option>{{ pc }}</option>
+        <option>{{ sp }}</option>
       </select>
       <select v-model.number="group" aria-label="Grouping">
         <option
