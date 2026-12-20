@@ -8,9 +8,16 @@ if (gtmId && !/^GTM-[A-Z0-9]+$/.test(gtmId))
   throw new Error("Invalid NUXT_PUBLIC_GTM_ID");
 export default defineNuxtConfig({
   ssr: true,
+  hooks: {
+    "build:manifest"(manifest) {
+      // Full-page navigation loads the selected editor. Avoid speculative downloads
+      // of Monaco and its dependencies on the picker, guide and credits pages.
+      for (const asset of Object.values(manifest)) asset.prefetch = false;
+    },
+  },
   nitro: {
     prerender: {
-      routes: ["/", "/credits", ...cpus.map((c) => c.path)],
+      routes: ["/", "/credits", "/examples", ...cpus.map((c) => c.path)],
       crawlLinks: false,
       failOnError: true,
     },

@@ -444,7 +444,15 @@ test("static search metadata, credits and production-only Tag Manager", async ({
   expect(home).toContain('href="/x86_64"');
   expect(home).toContain("application/ld+json");
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const path of ["/", "/credits", "/x86_64", "/riscv", "/arm", "/arm64"]) {
+  for (const path of [
+    "/",
+    "/credits",
+    "/examples",
+    "/x86_64",
+    "/riscv",
+    "/arm",
+    "/arm64",
+  ]) {
     const html = await (await request.get(path)).text();
     expect(html).toContain(
       'rel="canonical" href="https://zeroring.dev' + path + '"',
@@ -559,6 +567,71 @@ for (const [path, reg, expected] of [
       await page.getByRole("button", { name: "Terminal", exact: true }).click();
       await expect(page.locator(".xterm-rows")).toContainText("a@;//b");
       expect(errors).toEqual([]);
+    },
+  );
+}
+
+test("landing links and loop guide work without JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Assembly playground",
+  );
+  await expect(page.locator(".list a")).toHaveCount(4);
+  await page.getByRole("link", { name: "Examples", exact: true }).click();
+  await expect(page.locator("article pre")).toHaveCount(4);
+  await expect(page.locator("article .open")).toHaveCount(4);
+  await page.close();
+});
+
+for (const [name, path] of [
+  ["x86-64", "/x86_64"],
+  ["RISC-V", "/riscv"],
+  ["ARM32", "/arm"],
+  ["ARM64", "/arm64"],
+] as const) {
+  test(
+    "loop trace matches the " + name + " debugger",
+    async ({ page, context }) => {
+      await page.goto("/");
+      await page.getByLabel("Example CPU").selectOption({ label: name });
+      const open = page.getByRole("link", { name: "Open in editor" });
+      await expect(open).toHaveAttribute("href", path + "#sum");
+      await page.getByRole("button", { name: "Restart example" }).click();
+      const editor = await context.newPage();
+      await editor.goto(path + "#sum");
+      const footer = editor.locator("footer");
+      await expect(footer).toContainText("Ready", { timeout: 20000 });
+      await expect(editor.locator(".view-lines")).toContainText("again");
+      const registers = await page.locator(".values b").allTextContents();
+      for (let step = 0; step <= 11; step++) {
+        if (step) {
+          await page.getByRole("button", { name: "Step", exact: true }).click();
+          await editor.keyboard.press("F11");
+          await expect(footer).toContainText(step + " instruction");
+        }
+        const values = await page.locator(".values strong").allTextContents();
+        for (const [i, reg] of registers.entries()) {
+          const actual = editor.locator(
+            '[data-reg="' + reg.toUpperCase() + '"]',
+          );
+          await expect(actual).toContainText("000" + values[i]);
+        }
+        if (step > 0 && step < 11)
+          await expect(footer).toContainText(
+            "Line " + (await page.locator(".next .number").innerText()),
+          );
+      }
+      await expect(footer).toContainText("Exited");
+      await editor.goto(path + "#sum");
+      await expect(editor.locator(".editor .tabs")).toContainText("main.asm");
+      await expect(editor.locator(".editor .tabs")).not.toContainText(
+        "sum-1.asm",
+      );
+      await editor.close();
     },
   );
 }

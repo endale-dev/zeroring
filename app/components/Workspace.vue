@@ -45,6 +45,7 @@ function resize(axis: "width" | "height", e: PointerEvent) {
     :class="{ light: o.light, focused: ui.focus }"
     @keydown.esc="ui.side = ''"
   >
+    <h1 class="sr-only">{{ cpus.find((c) => c.path === path)?.title }}</h1>
     <header v-show="!ui.focus" class="flex items-center">
       <a href="/" class="brand flex items-center" title="Choose a CPU">
         <img src="/mark.svg" width="26" height="26" alt="" />

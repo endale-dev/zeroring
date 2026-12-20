@@ -65,6 +65,7 @@ function edit(name: Register) {
       </button>
       <div
         class="reg"
+        :data-reg="n"
         :class="{
           changed: m.snap.previous && m.snap.previous[n] !== m.snap.regs[n],
         }"

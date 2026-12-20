@@ -2,7 +2,7 @@
 import { armExamples } from "../../examples/arm";
 import { rvExamples } from "../../examples/riscv";
 import { examples as x86Examples } from "../../examples/library";
-import { guide, rv, arm } from "../target";
+import { guide, rv, arm, path } from "../target";
 const examples = arm ? armExamples(arm) : rv ? rvExamples : x86Examples;
 const ui = useLayout(),
   p = useProject(),
@@ -28,6 +28,9 @@ function open(name: string, source: string) {
   <div class="library scroll p-3">
     <input v-model="query" class="w-full mb-3" placeholder="Search…" />
     <template v-if="ui.side === 'Examples'">
+      <a class="accent" :href="'/examples#' + path.slice(1)"
+        >Walk through a loop →</a
+      >
       <section
         v-for="level in ['Beginner', 'Intermediate', 'Advanced']"
         :key="level"

@@ -9,6 +9,7 @@ A browser-based assembly playground for x86-64, RISC-V, ARM32 and ARM64. Source,
 | `/riscv` | RARS in RV64 mode, with educational environment calls |
 | `/arm` | ARM32 (A32) with Keystone and Unicorn |
 | `/arm64` | ARM64 (A64) with Keystone and Unicorn |
+| `/examples` | A countdown loop in four assembly languages with debugger links |
 | `/credits` | Open-source projects and license notices |
 
 Use the CPU selector beside ZeroRing to switch. Click the logo to return to the picker. Switching opens a fresh execution session. The browser saves files, tabs and source breakpoints separately for each CPU. Existing x86-64 files keep their original storage key. Layout and theme are shared.
@@ -19,9 +20,11 @@ In **ARM32** or **ARM64**, run **Sum a loop** and check that R0 or X0 holds 55 a
 
 ## Site and analytics
 
-The landing page, [credits](https://zeroring.dev/credits) and editor introductions are prerendered for https://zeroring.dev. Open Graph and social cards use public/share.png. The sitemap and canonical URLs use the production domain. Changing the domain also requires updating public/robots.txt, public/sitemap.xml and the tracking host check.
+The landing page, [loop examples](https://zeroring.dev/examples), [credits](https://zeroring.dev/credits) and editor introductions are prerendered for https://zeroring.dev. Open Graph and social cards use public/share.png. The sitemap and canonical URLs use the production domain. Changing the domain also requires updating public/robots.txt, public/sitemap.xml and the tracking host check.
 
 Production builds reuse the ZeroRing Studio Google Tag Manager container `GTM-KDLKGKGZ`. The script runs on zeroring.dev and www.zeroring.dev. A noscript iframe is included in production HTML. Set `NUXT_PUBLIC_GTM_ID` to an empty string at build time to omit both, or provide another container ID. The application does not push source, registers or terminal contents into the data layer. Review the published container and consent configuration before deploying. Browser tests intercept the tag instead of sending traffic.
+
+The landing page lets you step through a fixed loop trace. **Open in editor** opens the example in the selected debugger without executing it or replacing edits. [Search and launch notes](docs/search.md) cover the public domain transition, indexing checks and search research.
 
 ## Start locally
 

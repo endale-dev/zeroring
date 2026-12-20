@@ -38,7 +38,7 @@ The worker intercepts decoded SYSCALL instructions. RAX selects the service, wit
 
 ## CPU routing and RISC-V
 
-The static build emits index pages at the root, /credits, /x86_64, /riscv, /arm and /arm64. The landing page defers loading the editor. Each CPU navigation creates an independent document and worker. Local files use zr.projects.v1 for x86-64 and zr.projects.riscv.v1 for RISC-V. The original x86 pipeline and memory map described above apply only to /x86_64.
+The static build emits index pages at the root, /credits, /examples, /x86_64, /riscv, /arm and /arm64. The landing page defers loading the editor. The Nuxt build disables speculative chunk prefetch. The homepage trace uses fixed frames for one loop, verified against the native and RARS adapters in browser tests. Following a #sum link opens the matching local source file or creates an editable copy. The fragment is cleared so that a refresh preserves the user’s active file. Each CPU navigation creates an independent document and worker. Local files use zr.projects.v1 for x86-64 and zr.projects.riscv.v1 for RISC-V. The original x86 pipeline and memory map described above apply only to /x86_64.
 
 The RISC-V worker creates a fresh RARS instance per assembly, selects RV64 and uses the RARS assembly profile. The simulator supplies the integer register file, decoded statements, source lines, instruction bytes and execution. The adapter supplies bounded batches, breakpoints, terminal handlers and memory windows. Step Over targets the return address of a decoded jal or jalr that links to ra, checking the stack pointer on return. Source breakpoints use the first instruction of a contiguous expansion. As on x86, stepping operates on one decoded instruction.
 

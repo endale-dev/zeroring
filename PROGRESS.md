@@ -31,6 +31,8 @@ Work in order through the numbered milestones below. The first unchecked item is
 
 - [x] 22. Added ARM32 and ARM64 to the CPU picker and editor switcher. Verified Keystone, Unicorn and Capstone in a standalone Chrome proof before integration. Both modes support breakpoints, terminal I/O, integer registers, flags and stepping. Added five examples per mode and Keystone and LLVM notices. All 13 Chrome UI tests, 46 engine tests, 2 unit tests, static checks, type checks and lint passed. See docs/architecture.md for the fixed-width A32 and A64 source format and restrictions.
 
+- [x] 23. Replaced illustrated CPU cards with editor links and a step-through loop. Added /examples, per-CPU search copy, search and migration notes, and static checks for seven pages. Disabled editor prefetch and confirmed the 3.5 MB uncompressed JS chunk was absent from the landing page in Chrome. Checked widths from 320 to 1366 pixels and compared all four example traces to the debuggers. All 18 browser tests, two unit tests, lint, type checks and the static build passed. The public domain still serves the other ZeroRing app. See docs/search.md before replacing it.
+
 ## Remaining release work and known limits
 
 - The application runs in the browser and can be previewed locally. No hosted service was provisioned. Public release still needs the owner's license decision and a complete source distribution. Review [dependencies](docs/dependencies.md).

@@ -1,5 +1,6 @@
 import { armExamples } from "../../examples/arm";
-import { rv, arm } from "../target";
+import { rv, arm, path } from "../target";
+import { cpus } from "../cpus";
 import { rvHello } from "../../examples/riscv";
 import { defineStore } from "pinia";
 import { hello } from "../../examples/hello";
@@ -112,6 +113,21 @@ export const useProject = defineStore("project", () => {
     const id = crypto.randomUUID();
     files.value.push({ name: unique(name), id, source, lines: [] });
     select(id);
+  }
+  // The guide only links to a bundled example. Never import or run code from a URL.
+  if (import.meta.client && location.hash === "#sum") {
+    const sample = cpus.find((c) => c.path === path);
+    if (sample) {
+      const existing = files.value.find((f) => f.source === sample.source);
+      if (existing) select(existing.id);
+      else open("sum.asm", sample.source);
+      save();
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search,
+      );
+    }
   }
   const line = ref(1),
     column = ref(1),
