@@ -425,3 +425,52 @@ test("RV64 source breakpoints, run to cursor, stdout, and instruction limit", as
   await page.getByRole("button", { name: "Terminal", exact: true }).click();
   await expect(page.locator(".xterm-rows")).toContainText("output");
 });
+
+test("static search metadata, credits and production-only Tag Manager", async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const home = await (await request.get("/")).text();
+  expect(home).toContain("Choose a CPU");
+  expect(home).toContain('href="/x86_64"');
+  expect(home).toContain("application/ld+json");
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const path of ["/", "/credits", "/x86_64", "/riscv"]) {
+    const html = await (await request.get(path)).text();
+    expect(html).toContain(
+      'rel="canonical" href="https://zeroring.dev' + path + '"',
+    );
+    expect(html).toContain('name="description"');
+    expect(html).toContain('property="og:image"');
+    expect(sitemap).toContain("<loc>https://zeroring.dev" + path + "</loc>");
+  }
+  const requests: string[] = [];
+  await page.route("https://www.googletagmanager.com/**", (route) => {
+    requests.push(route.request().url());
+    return route.fulfill({ contentType: "text/javascript", body: "" });
+  });
+  await page.goto("/credits");
+  await expect(
+    page.getByRole("heading", { name: "Open-source credits" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "License notices" }),
+  ).toHaveAttribute("href", "/runtime/THIRD-PARTY.txt");
+  expect(requests).toEqual([]);
+  // Serve only the generated local artifact under the production hostname.
+  await page.route("https://zeroring.dev/**", async (route) => {
+    const url = new URL(route.request().url());
+    await route.fulfill({
+      response: await request.get(baseURL + url.pathname + url.search),
+    });
+  });
+  await page.goto("https://zeroring.dev/");
+  await expect(
+    page.getByRole("heading", { name: "Choose a CPU" }),
+  ).toBeVisible();
+  const id = process.env.NUXT_PUBLIC_GTM_ID ?? "GTM-KDLKGKGZ";
+  expect(requests).toEqual(
+    id ? ["https://www.googletagmanager.com/gtm.js?id=" + id] : [],
+  );
+});

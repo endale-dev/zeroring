@@ -48,11 +48,11 @@ const ui = useLayout(),
       <span>{{ label }}</span><kbd class="mono">{{ key }}</kbd>
     </div>
     <a
-      href="/runtime/THIRD-PARTY.txt"
+      href="/credits"
       target="_blank"
       rel="noopener"
       class="accent inline-block mt-5"
-      >Third-party notices</a
+      >Open-source credits</a
     >
   </div>
 </template>

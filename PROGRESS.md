@@ -27,6 +27,8 @@ Work in order through the numbered milestones below. The first unchecked item is
 
 - [x] 20. CPU picker, separate /x86_64 and /riscv routes, top CPU switcher and RARS RV64 worker. Verified the package in a standalone Chrome proof before integration. All 10 UI cases passed across runs, including all six RV64 examples, 64-bit loads and stores, Step Over, I/O, execution limits and saved source isolation. Type checks, lint, 2 unit tests, static verification and HTTP checks for all three routes passed. The RISC-V inspector covers integer registers and bounded memory windows. See docs/architecture.md for limits.
 
+- [x] 21. New vector logo, prerendered search and social metadata, ZeroRing Studio Tag Manager, credits and renamed GitHub remote. Checked generated HTML, canonical links, sitemap, one intercepted GTM request on the production hostname and no tag request on local navigation. Static verification, three targeted browser tests, type checks, lint and two unit tests passed.
+
 ## Remaining release work and known limits
 
 - The application runs in the browser and can be previewed locally. No hosted service was provisioned. Public release still needs the owner's license decision and a complete source distribution. Review [dependencies](docs/dependencies.md).

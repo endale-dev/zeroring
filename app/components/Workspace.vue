@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { cpus } from "../cpus";
 import { rv } from "../target";
 function switchCPU(e: Event) {
   location.assign((e.target as HTMLSelectElement).value);
@@ -46,18 +47,7 @@ function resize(axis: "width" | "height", e: PointerEvent) {
   >
     <header v-show="!ui.focus" class="flex items-center">
       <a href="/" class="brand flex items-center" title="Choose a CPU">
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 32 32"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.6"
-        >
-          <circle cx="16" cy="16" r="13" />
-          <path d="M16 8a8 8 0 1 1-8 8M6 26 26 6" />
-          <circle cx="10" cy="10" r="1.6" fill="currentColor" stroke="none" />
-        </svg>
+        <img src="/mark.svg" width="26" height="26" alt="" />
         ZeroRing</a
       ><select
         class="cpu-switch"
@@ -65,8 +55,9 @@ function resize(axis: "width" | "height", e: PointerEvent) {
         :value="rv ? '/riscv' : '/x86_64'"
         @change="switchCPU"
       >
-        <option value="/x86_64">x86-64</option>
-        <option value="/riscv">RISC-V</option>
+        <option v-for="c in cpus" :key="c.path" :value="c.path">
+          {{ c.name }}
+        </option>
       </select>
       <slot name="tools" />
       <div class="flex items-center ml-auto">

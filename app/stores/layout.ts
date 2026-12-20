@@ -28,14 +28,20 @@ export const useLayout = defineStore("layout", () => {
     maxTime: 30000,
     format: "Hex",
   });
-  try {
-    Object.assign(
-      options,
-      JSON.parse(localStorage.getItem("zr.options") || "{}"),
-    );
-  } catch {}
-  if (![1, 5, 10, 50, 100].includes(options.speed)) options.speed = 1;
-  if (!panels.includes(options.panel)) options.panel = "Terminal";
+  function restore() {
+    try {
+      Object.assign(
+        options,
+        JSON.parse(localStorage.getItem("zr.options") || "{}"),
+      );
+    } catch {}
+    if (![1, 5, 10, 50, 100].includes(options.speed)) options.speed = 1;
+    if (!panels.includes(options.panel)) options.panel = "Terminal";
+  }
+  if (import.meta.client) {
+    restore();
+    onNuxtReady(restore);
+  }
   watch(options, () => {
     try {
       localStorage.setItem("zr.options", JSON.stringify(options));

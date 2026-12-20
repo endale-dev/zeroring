@@ -12,6 +12,12 @@ Use the CPU selector beside ZeroRing to switch. Click the logo to return to the 
 
 In **RISC-V**, run the starter to print a greeting. Try **Examples → Read an integer** and enter 21 to print 42. The register panel shows both numeric and ABI names. The assembler can expand a pseudo-instruction into several instructions, so a source line may stay highlighted across multiple steps. A source breakpoint stops on its first instruction. Use Disassembly to break at an individual address. The simulator uses RARS conventions for `ecall`, including services 1, 4, 5 and 10. It does not run a Linux kernel.
 
+## Site and analytics
+
+The landing page, [credits](https://zeroring.dev/credits) and editor introductions are prerendered for https://zeroring.dev. Open Graph and social cards use public/share.png. The sitemap and canonical URLs use the production domain. Changing the domain also requires updating public/robots.txt, public/sitemap.xml and the tracking host check.
+
+Production builds reuse the ZeroRing Studio Google Tag Manager container `GTM-KDLKGKGZ`. The script runs on zeroring.dev and www.zeroring.dev. A noscript iframe is included in production HTML. Set `NUXT_PUBLIC_GTM_ID` to an empty string at build time to omit both, or provide another container ID. The application does not push source, registers or terminal contents into the data layer. Review the published container and consent configuration before deploying. Browser tests intercept the tag instead of sending traffic.
+
 ## Start locally
 
 Use Node 22.17+ and npm. From the repository root run `npm ci`, then `npm run dev`. The install script copies browser dependencies from the lockfile installation and creates the runtime notices. Open the local URL printed by Nuxt. No accounts, API keys or remote execution services are required.

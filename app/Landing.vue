@@ -1,42 +1,18 @@
 <script setup lang="ts">
 import { ArrowRight, Moon, Sun, Github } from "lucide-vue-next";
 const ui = useLayout();
-const cpus = [
-  {
-    name: "x86-64",
-    path: "/x86_64",
-    isa: "NASM",
-    target: "Linux x86-64",
-    mark: "x86",
-    color: "var(--mint)",
-    code: [
-      ["mov", "rax, 40"],
-      ["add", "rax, 2"],
-    ],
-  },
-  {
-    name: "RISC-V",
-    path: "/riscv",
-    isa: "RARS",
-    target: "RV64",
-    mark: "RV",
-    color: "var(--blue)",
-    code: [
-      ["li", "t0, 40"],
-      ["addi", "t0, t0, 2"],
-    ],
-  },
-];
+import { cpus, repo } from "./cpus";
 </script>
 <template>
   <main class="landing" :class="{ light: ui.options.light }">
     <header class="flex items-center">
       <strong class="brand flex items-center"
-        ><img src="/mark.svg" width="24" alt="" />ZeroRing</strong
+        ><img src="/mark.svg" width="28" alt="" />ZeroRing</strong
       >
-      <a
-        class="ml-auto flex items-center gap-2 muted"
-        href="https://github.com/endale-dev/x86playground"
+      <a class="ml-auto muted" href="/credits">Credits</a
+      ><a
+        class="flex items-center gap-2 muted"
+        :href="repo"
         target="_blank"
         rel="noopener"
         ><Github :size="16" />GitHub</a
@@ -49,8 +25,12 @@ const cpus = [
       </button>
     </header>
     <section>
-      <p class="mono muted">Assembly playground</p>
+      <p class="mono accent">Online assembly playground</p>
       <h1>Choose a CPU</h1>
+      <p class="intro muted">
+        Write and run assembly in your browser. Set breakpoints, step through
+        instructions, and watch registers and memory change.
+      </p>
       <div class="cpu-grid">
         <a
           v-for="c in cpus"
@@ -147,6 +127,7 @@ const cpus = [
       </p>
     </section>
     <footer class="flex items-center">
+      <a href="/credits">Open-source credits</a>
       <a href="/runtime/THIRD-PARTY.txt" target="_blank" rel="noopener"
         >Third-party notices</a
       >
@@ -177,7 +158,20 @@ h1 {
   font-weight: 580;
   font-size: clamp(32px, 5vw, 43px);
   letter-spacing: -1.6px;
-  margin: 8px 0 30px;
+  margin: 8px 0 12px;
+}
+.intro {
+  font-size: 15px;
+  line-height: 1.55;
+  max-width: 600px;
+  margin-bottom: 26px;
+}
+.landing header {
+  gap: 20px;
+}
+.landing header a:hover,
+.landing footer a:hover {
+  color: var(--mint);
 }
 .cpu-grid {
   display: grid;
