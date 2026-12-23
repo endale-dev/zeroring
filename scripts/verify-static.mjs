@@ -11,6 +11,16 @@ assert.doesNotMatch(
   /<link[^>]+rel="prefetch"[^>]+as="(?:script|style)"/,
   "Landing page should defer the editor",
 );
+// Check the actual prerendered links, including the no-JavaScript credits page.
+const credits = read("credits/index.html").toString();
+for (const [, href] of credits.matchAll(/<a\s[^>]*?\bhref="([^"]*)"/g)) {
+  if (href === "/" || href === "/runtime/THIRD-PARTY.txt") continue;
+  assert.match(
+    href,
+    /^https:\/\/github\.com\/[\w-]+\/[\w.-]+(?:\/blob\/main\/docs\/dependencies\.md)?$/,
+    "Unexpected external credit link " + href,
+  );
+}
 const titles = new Set();
 const descriptions = new Set();
 const sitemap = read("sitemap.xml").toString();

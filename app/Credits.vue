@@ -2,68 +2,59 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-vue-next";
 import { repo } from "./cpus";
 const ui = useLayout();
+// Store the upstream owner/repo only. Project domains can change hands.
 const groups = [
   {
     title: "Assembly and execution",
     links: [
       [
         "Keystone",
-        "https://www.keystone-engine.org/",
+        "keystone-engine/keystone",
         "ARM32 and ARM64 assembler",
         "GPL-2.0",
       ],
       [
         "LLVM",
-        "https://llvm.org/",
+        "llvm/llvm-project",
         "Assembler components bundled with Keystone",
         "Illinois / NCSA",
       ],
       [
         "Keystone.js",
-        "https://github.com/AlexAltea/keystone.js",
+        "AlexAltea/keystone.js",
         "Keystone WebAssembly port",
         "GPL-2.0",
       ],
-      ["NASM", "https://www.nasm.us/", "x86-64 assembler", "BSD-2-Clause"],
+      ["NASM", "netwide-assembler/nasm", "x86-64 assembler", "BSD-2-Clause"],
       [
         "WorkbenchNP2",
-        "https://github.com/uraraworks/WorkbenchNP2",
+        "uraraworks/WorkbenchNP2",
         "NASM WebAssembly port",
         "MIT",
       ],
-      [
-        "Unicorn",
-        "https://www.unicorn-engine.org/",
-        "CPU emulation",
-        "GPL-2.0",
-      ],
+      ["Unicorn", "unicorn-engine/unicorn", "CPU emulation", "GPL-2.0"],
       [
         "Unicorn.js",
-        "https://github.com/AlexAltea/unicorn.js",
+        "AlexAltea/unicorn.js",
         "Unicorn browser bindings",
         "GPL-2.0",
       ],
       [
         "Capstone",
-        "https://www.capstone-engine.org/",
+        "capstone-engine/capstone",
         "Instruction decoding",
         "BSD-3-Clause",
       ],
       [
         "Capstone.js",
-        "https://github.com/AlexAltea/capstone.js",
+        "AlexAltea/capstone.js",
         "Capstone browser bindings",
         "BSD-3-Clause",
       ],
-      [
-        "RARS",
-        "https://github.com/TheThirdOne/rars",
-        "RISC-V assembler and simulator",
-        "MIT",
-      ],
+      ["RARS", "TheThirdOne/rars", "RISC-V assembler and simulator", "MIT"],
       [
         "Specy / RARS",
-        "https://github.com/Specy/rars",
+        "Specy/rars",
         "RARS browser port and instruction reference",
         "MIT",
       ],
@@ -72,36 +63,16 @@ const groups = [
   {
     title: "Editor and interface",
     links: [
-      [
-        "Monaco Editor",
-        "https://github.com/microsoft/monaco-editor",
-        "Source editor",
-        "MIT",
-      ],
-      [
-        "xterm.js",
-        "https://github.com/xtermjs/xterm.js",
-        "Terminal and Fit addon",
-        "MIT",
-      ],
-      ["Vue", "https://vuejs.org/", "User interface", "MIT"],
-      [
-        "Nuxt",
-        "https://nuxt.com/",
-        "Static pages and application framework",
-        "MIT",
-      ],
-      ["Pinia", "https://pinia.vuejs.org/", "Workspace state", "MIT"],
-      ["Tailwind CSS", "https://tailwindcss.com/", "Styles", "MIT"],
-      ["Lucide", "https://lucide.dev/", "Interface icons", "ISC / MIT"],
-      ["Inter", "https://rsms.me/inter/", "Interface typeface", "OFL-1.1"],
-      [
-        "JetBrains Mono",
-        "https://www.jetbrains.com/lp/mono/",
-        "Code typeface",
-        "OFL-1.1",
-      ],
-      ["Fontsource", "https://fontsource.org/", "Self-hosted fonts", "OFL-1.1"],
+      ["Monaco Editor", "microsoft/monaco-editor", "Source editor", "MIT"],
+      ["xterm.js", "xtermjs/xterm.js", "Terminal and Fit addon", "MIT"],
+      ["Vue", "vuejs/core", "User interface", "MIT"],
+      ["Nuxt", "nuxt/nuxt", "Static pages and application framework", "MIT"],
+      ["Pinia", "vuejs/pinia", "Workspace state", "MIT"],
+      ["Tailwind CSS", "tailwindlabs/tailwindcss", "Styles", "MIT"],
+      ["Lucide", "lucide-icons/lucide", "Interface icons", "ISC / MIT"],
+      ["Inter", "rsms/inter", "Interface typeface", "OFL-1.1"],
+      ["JetBrains Mono", "JetBrains/JetBrainsMono", "Code typeface", "OFL-1.1"],
+      ["Fontsource", "fontsource/font-files", "Self-hosted fonts", "OFL-1.1"],
     ],
   },
 ];
@@ -119,15 +90,15 @@ const groups = [
       <h1>Open-source credits</h1>
       <p class="muted">
         ZeroRing runs in your browser thanks to the people who build and
-        maintain these projects.
+        maintain these projects. Each project links to its source on GitHub.
       </p>
       <section v-for="group in groups" :key="group.title">
         <h2>{{ group.title }}</h2>
         <a
-          v-for="[name, url, role, license] in group.links"
+          v-for="[name, repository, role, license] in group.links"
           :key="name"
-          :href="url"
-          rel="noopener"
+          :href="'https://github.com/' + repository"
+          rel="noopener noreferrer"
           target="_blank"
           ><strong>{{ name }} <ArrowUpRight :size="13" /></strong
           ><span>{{ role }}</span

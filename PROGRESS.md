@@ -35,6 +35,8 @@ Work in order through the numbered milestones below. The first unchecked item is
 
 - [x] 24. Removed the homepage loop trace, centered the CPU list and added four original SVG chip icons. The separate /examples guide still opens editable samples for all four CPUs. Checked both themes and five viewport widths from 320 to 1366 pixels. Seven targeted Chrome tests, static verification, type checks, lint and both unit tests passed.
 
+- [x] 25. Replaced the Keystone link after confirming a permanent redirect to an unrelated gambling site. Verified all 21 upstream repositories and the remaining credits destinations. All 25 distinct links in the generated page returned HTTP 200 without redirects. The build checks external link destinations, and Chrome checks the project links and the Keystone and NASM repositories. Static generation, the targeted Chrome test, type checks, lint and two unit tests passed. Kept the original third-party notices intact.
+
 ## Remaining release work and known limits
 
 - The application runs in the browser and can be previewed locally. No hosted service was provisioned. Public release still needs the owner's license decision and a complete source distribution. Review [dependencies](docs/dependencies.md).

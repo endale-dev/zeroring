@@ -473,6 +473,23 @@ test("static search metadata, credits and production-only Tag Manager", async ({
   await expect(
     page.getByRole("link", { name: "License notices" }),
   ).toHaveAttribute("href", "/runtime/THIRD-PARTY.txt");
+  const projects = page.locator(".credits section a");
+  await expect(projects).toHaveCount(21);
+  await expect(projects.first()).toHaveAttribute(
+    "href",
+    "https://github.com/keystone-engine/keystone",
+  );
+  await expect(page.getByRole("link", { name: /^NASM\b/ })).toHaveAttribute(
+    "href",
+    "https://github.com/netwide-assembler/nasm",
+  );
+  const repositories = await projects.evaluateAll((links) =>
+    links.map((link) => link.getAttribute("href")),
+  );
+  expect(new Set(repositories).size).toBe(repositories.length);
+  for (const url of repositories) {
+    expect(url).toMatch(/^https:\/\/github\.com\/[\w-]+\/[\w.-]+$/);
+  }
   expect(requests).toEqual([]);
   // Serve only the generated local artifact under the production hostname.
   await page.route("https://zeroring.dev/**", async (route) => {
